@@ -12,12 +12,118 @@ enum Role {
   VIEWER
 }
 
+enum ContractStatus {
+  APPROVED
+  PENDING
+  REJECTED
+  DRAFT
+}
+
+enum ClientStatus {
+  ACTIVE
+  INACTIVE
+}
+
 model User {
   id        String   @id @default(uuid())
   name      String
   email     String   @unique
   password  String
   role      Role     @default(SALES)
+  phone     String?
+  location  String?
+  bio       String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  contracts  Contract[]
+  activities ContractActivity[]
+  preference UserPreference?
+  resetTokens PasswordResetToken[]
+  notifications Notification[]
+}
+
+model Client {
+  id          String       @id @default(uuid())
+  name        String
+  contactName String
+  email       String
+  phone       String
+  industry    String
+  status      ClientStatus @default(ACTIVE)
+  address     String
+  website     String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  contracts Contract[]
+}
+
+model Contract {
+  id          String         @id @default(uuid())
+  value       Float
+  status      ContractStatus @default(DRAFT)
+  startDate   DateTime
+  endDate     DateTime
+  description String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  clientId    String
+  client      Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  createdById String
+  createdBy   User @relation(fields: [createdById], references: [id])
+
+  activities ContractActivity[]
+}
+
+model ContractActivity {
+  id          String   @id @default(uuid())
+  action      String
+  description String
+  createdAt   DateTime @default(now())
+
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User @relation(fields: [userId], references: [id])
+}
+
+model UserPreference {
+  id                 String  @id @default(uuid())
+  emailNotifications Boolean @default(true)
+  pushNotifications  Boolean @default(true)
+  contractUpdates    Boolean @default(true)
+  weeklyReport       Boolean @default(false)
+  theme              String  @default("light")
+  language           String  @default("en")
+  dateFormat         String  @default("mdy")
+  currency           String  @default("usd")
+  timezone           String  @default("pst")
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  text      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

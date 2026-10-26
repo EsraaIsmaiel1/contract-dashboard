@@ -1,12 +1,32 @@
-/**
- * Central query key factory for TanStack Query.
- * Use these keys in hooks and when invalidating cache so keys stay in sync.
- */
 export const queryKeys = {
   auth: {
     all: ['auth'] as const,
     currentUser: () => [...queryKeys.auth.all, 'currentUser'] as const,
   },
-  // Add more domains as your app grows, e.g.:
-  // contracts: { all: ['contracts'], list: () => [...], detail: (id: string) => [...] },
+  clients: {
+    all: ['clients'] as const,
+    list: (filters?: Record<string, string>) =>
+      [...queryKeys.clients.all, 'list', filters] as const,
+    detail: (id: string) => [...queryKeys.clients.all, 'detail', id] as const,
+  },
+  contracts: {
+    all: ['contracts'] as const,
+    list: (filters?: Record<string, string>) =>
+      [...queryKeys.contracts.all, 'list', filters] as const,
+    detail: (id: string) =>
+      [...queryKeys.contracts.all, 'detail', id] as const,
+  },
+  dashboard: {
+    all: ['dashboard'] as const,
+    summary: () => [...queryKeys.dashboard.all, 'summary'] as const,
+  },
+  users: {
+    all: ['users'] as const,
+    me: () => [...queryKeys.users.all, 'me'] as const,
+    preferences: () => [...queryKeys.users.all, 'preferences'] as const,
+  },
+  notifications: {
+    all: ['notifications'] as const,
+    list: () => [...queryKeys.notifications.all, 'list'] as const,
+  },
 } as const;

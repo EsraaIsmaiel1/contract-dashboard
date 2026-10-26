@@ -52,19 +52,42 @@ export function useCurrentUser(
   });
 }
 
+async function logoutFetcher(): Promise<void> {
+  const res = await fetch('/api/auth/logout', { method: 'POST' });
+  if (!res.ok) throw new Error('Logout failed');
+}
+
 // --- Mutation hooks ---
 
 export function useLoginMutation(
   options?: UseMutationOptions<User, Error, LoginInput>
 ) {
   const queryClient = useQueryClient();
+  const { onSuccess: userOnSuccess, ...rest } = options ?? {};
 
   return useMutation({
+    ...rest,
     mutationFn: loginFetcher,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       queryClient.setQueryData(queryKeys.auth.currentUser(), data);
-      options?.onSuccess?.(data, variables, context);
+      userOnSuccess?.(data, variables, onMutateResult, context);
     },
-    ...options,
+  });
+}
+
+export function useLogoutMutation(
+  options?: UseMutationOptions<void, Error, void>
+) {
+  const queryClient = useQueryClient();
+  const { onSuccess: userOnSuccess, ...rest } = options ?? {};
+
+  return useMutation({
+    ...rest,
+    mutationFn: logoutFetcher,
+    onSuccess: (data, variables, context) => {
+      queryClient.setQueryData(queryKeys.auth.currentUser(), null);
+      queryClient.clear();
+      userOnSuccess?.(data, variables, context);
+    },
   });
 }
