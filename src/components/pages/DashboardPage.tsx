@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { TrendingUp, DollarSign, FileText, Clock, BarChart3 } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, FileText, Clock, BarChart3 } from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -15,12 +15,30 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { contracts, revenueData, contractStatusData, kpiData } from '@/lib/mockData';
 import { StatusBadge } from '@/components/StatusBadge';
+import { SkeletonLoader } from '@/components/SkeletonLoader';
+import { EmptyState } from '@/components/EmptyState';
+import { useDashboardSummary } from '@/lib/queries/dashboard';
+import { useContracts } from '@/lib/queries/contracts';
+
+const STATUS_ROWS = [
+  { key: 'approved', name: 'Approved', fill: 'var(--chart-2)' },
+  { key: 'pending', name: 'Pending', fill: 'var(--chart-3)' },
+  { key: 'rejected', name: 'Rejected', fill: 'var(--chart-4)' },
+  { key: 'draft', name: 'Draft', fill: 'var(--chart-5)' },
+] as const;
+
+const compactCurrency = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+});
 
 export function DashboardPage() {
   const router = useRouter();
-  const recentContracts = contracts.slice(0, 5);
+  const summaryQuery = useDashboardSummary();
+  const { data: recent } = useContracts({ pageSize: 5 });
+  const recentContracts = recent?.data ?? [];
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -45,13 +63,44 @@ export function DashboardPage() {
     day: 'numeric',
   });
 
+  const header = (
+    <div>
+      <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
+      <p className="text-gray-600 mt-1">{currentDate}</p>
+    </div>
+  );
+
+  if (summaryQuery.isPending) {
+    return (
+      <div className="p-6 space-y-6">
+        {header}
+        <SkeletonLoader type="cards" />
+        <SkeletonLoader type="chart" />
+      </div>
+    );
+  }
+
+  if (summaryQuery.isError) {
+    return (
+      <div className="p-6 space-y-6">
+        {header}
+        <EmptyState
+          type="error"
+          title="Couldn't load the dashboard"
+          description={summaryQuery.error.message}
+          action={{ label: 'Try again', onClick: () => summaryQuery.refetch() }}
+        />
+      </div>
+    );
+  }
+
+  const summary = summaryQuery.data;
+  const growth = summary.monthlyGrowth;
+  const statusData = STATUS_ROWS.map((s) => ({ ...s, value: summary.statusCounts[s.key] }));
+
   return (
     <div className="p-6 space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Dashboard</h1>
-        <p className="text-gray-600 mt-1">{currentDate}</p>
-      </div>
+      {header}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -62,14 +111,25 @@ export function DashboardPage() {
             </div>
           </div>
           <div className="text-2xl font-semibold text-gray-900 mb-1">
-            {formatCurrency(kpiData.totalRevenue)}
+            {formatCurrency(summary.totalRevenue)}
           </div>
           <div className="text-sm text-gray-600 mb-2">Total Revenue</div>
-          <div className="flex items-center gap-1 text-sm">
-            <TrendingUp className="w-4 h-4 text-green-600" />
-            <span className="text-green-600 font-medium">+{kpiData.monthlyGrowth}%</span>
-            <span className="text-gray-500">from last month</span>
-          </div>
+          {growth === null ? (
+            <div className="text-sm text-gray-500">Approved contract value</div>
+          ) : (
+            <div className="flex items-center gap-1 text-sm">
+              {growth >= 0 ? (
+                <TrendingUp className="w-4 h-4 text-green-600" />
+              ) : (
+                <TrendingDown className="w-4 h-4 text-red-600" />
+              )}
+              <span className={`font-medium ${growth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                {growth >= 0 ? '+' : ''}
+                {growth}%
+              </span>
+              <span className="text-gray-500">from last month</span>
+            </div>
+          )}
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-6">
@@ -78,7 +138,7 @@ export function DashboardPage() {
               <FileText className="w-6 h-6 text-green-600" />
             </div>
           </div>
-          <div className="text-2xl font-semibold text-gray-900 mb-1">{kpiData.activeContracts}</div>
+          <div className="text-2xl font-semibold text-gray-900 mb-1">{summary.activeContracts}</div>
           <div className="text-sm text-gray-600 mb-2">Active Contracts</div>
           <div className="text-sm text-gray-500">Currently in progress</div>
         </div>
@@ -89,7 +149,7 @@ export function DashboardPage() {
               <Clock className="w-6 h-6 text-amber-600" />
             </div>
           </div>
-          <div className="text-2xl font-semibold text-gray-900 mb-1">{kpiData.pendingApproval}</div>
+          <div className="text-2xl font-semibold text-gray-900 mb-1">{summary.pendingApproval}</div>
           <div className="text-sm text-gray-600 mb-2">Pending Approval</div>
           <div className="text-sm text-gray-500">Awaiting review</div>
         </div>
@@ -101,10 +161,10 @@ export function DashboardPage() {
             </div>
           </div>
           <div className="text-2xl font-semibold text-gray-900 mb-1">
-            {formatCurrency(revenueData[revenueData.length - 1].revenue)}
+            {formatCurrency(summary.currentMonth.revenue)}
           </div>
           <div className="text-sm text-gray-600 mb-2">Monthly Revenue</div>
-          <div className="text-sm text-gray-500">February 2026</div>
+          <div className="text-sm text-gray-500">{summary.currentMonth.label}</div>
         </div>
       </div>
 
@@ -114,10 +174,15 @@ export function DashboardPage() {
         <div className="lg:col-span-2 bg-white border border-gray-200 rounded-xl p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-6">Revenue Overview</h2>
           <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={revenueData}>
+            <LineChart data={summary.revenueByMonth}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
               <XAxis dataKey="month" stroke="#9ca3af" />
-              <YAxis stroke="#9ca3af" tickFormatter={(value) => `$${value / 1000}k`} />
+              <YAxis
+                stroke="#9ca3af"
+                allowDecimals={false}
+                domain={[0, (max: number) => Math.max(max, 1000)]}
+                tickFormatter={(value: number) => compactCurrency.format(value)}
+              />
               <Tooltip
                 formatter={(value) => formatCurrency(Number(value ?? 0))}
                 contentStyle={{
@@ -144,7 +209,7 @@ export function DashboardPage() {
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
-                data={contractStatusData}
+                data={statusData.filter((s) => s.value > 0)}
                 cx="50%"
                 cy="50%"
                 labelLine={false}
@@ -152,15 +217,17 @@ export function DashboardPage() {
                 outerRadius={80}
                 dataKey="value"
               >
-                {contractStatusData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.fill} />
-                ))}
+                {statusData
+                  .filter((s) => s.value > 0)
+                  .map((entry) => (
+                    <Cell key={entry.key} fill={entry.fill} />
+                  ))}
               </Pie>
               <Tooltip />
             </PieChart>
           </ResponsiveContainer>
           <div className="mt-4 space-y-2">
-            {contractStatusData.map((item) => (
+            {statusData.map((item) => (
               <div key={item.name} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.fill }} />
@@ -189,9 +256,6 @@ export function DashboardPage() {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Contract ID
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Client
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -206,15 +270,19 @@ export function DashboardPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
+              {recentContracts.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-8 text-center text-sm text-gray-500">
+                    No contracts yet
+                  </td>
+                </tr>
+              )}
               {recentContracts.map((contract) => (
                 <tr
                   key={contract.id}
                   className="hover:bg-gray-50 cursor-pointer"
                   onClick={() => router.push(`/dashboard/contracts/${contract.id}`)}
                 >
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="font-medium text-gray-900">{contract.id}</span>
-                  </td>
                   <td className="px-6 py-4 whitespace-nowrap text-gray-700">
                     {contract.clientName}
                   </td>

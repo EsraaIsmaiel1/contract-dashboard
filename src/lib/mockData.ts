@@ -150,23 +150,6 @@ export const contracts: Contract[] = [
   },
 ];
 
-export const revenueData = [
-  { month: 'Aug', revenue: 145000 },
-  { month: 'Sep', revenue: 182000 },
-  { month: 'Oct', revenue: 198000 },
-  { month: 'Nov', revenue: 225000 },
-  { month: 'Dec', revenue: 267000 },
-  { month: 'Jan', revenue: 312000 },
-  { month: 'Feb', revenue: 289000 },
-];
-
-export const contractStatusData = [
-  { name: 'Approved', value: 4, fill: 'var(--chart-2)' },
-  { name: 'Pending', value: 2, fill: 'var(--chart-3)' },
-  { name: 'Rejected', value: 1, fill: 'var(--chart-4)' },
-  { name: 'Draft', value: 1, fill: 'var(--chart-5)' },
-];
-
 export const activities: Activity[] = [
   {
     id: '1',
@@ -204,13 +187,6 @@ export const activities: Activity[] = [
     description: 'Uploaded signed agreement document',
   },
 ];
-
-export const kpiData = {
-  totalRevenue: 1167000,
-  activeContracts: 4,
-  pendingApproval: 2,
-  monthlyGrowth: 12.5,
-};
 
 export const clients: Client[] = [
   {

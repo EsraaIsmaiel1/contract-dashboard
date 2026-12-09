@@ -4,17 +4,18 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 
 ## Features
 
-| Area              | What works                                                                                                 |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Auth**          | Sign up, sign in, sign out, forgot / reset password. JWT in an httpOnly cookie; `/dashboard` is protected. |
-| **Clients**       | List with search, create, edit, delete, client detail page with its contracts.                             |
-| **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.           |
-| **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API).                      |
-| **Notifications** | Bell menu in the top bar reads the current user's notifications.                                           |
+| Area              | What works                                                                                                                                                                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dashboard**     | Total revenue, active and pending contracts, this month's revenue and growth, 6-month revenue chart, status breakdown and recent contracts, all from the database. Revenue is the value of approved contracts, counted in the month they start. |
+| **Auth**          | Sign up, sign in, sign out, forgot / reset password. JWT in an httpOnly cookie; `/dashboard` is protected.                                                                                                                                      |
+| **Clients**       | List with search, create, edit, delete, client detail page with its contracts.                                                                                                                                                                  |
+| **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.                                                                                                                                                |
+| **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API).                                                                                                                                                           |
+| **Notifications** | Bell menu in the top bar reads the current user's notifications.                                                                                                                                                                                |
 
 ### Not finished yet
 
-- **Dashboard** KPIs and charts, **Profile** and **Settings** still show sample data from `src/lib/mockData.ts`; their save buttons don't persist anything.
+- **Profile** and **Settings** still show sample data from `src/lib/mockData.ts`; their save buttons don't persist anything.
 - **Password reset emails** are not sent. In development the reset link is printed to the server log.
 - Nothing creates notifications yet, and they can't be marked as read.
 - No admin screen for managing users or roles.
