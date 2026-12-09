@@ -1,4 +1,4 @@
-import { type ContractStatus } from '@/lib/mockData';
+import { type ContractStatus } from '@/lib/queries/contracts';
 
 interface StatusBadgeProps {
   status: ContractStatus;

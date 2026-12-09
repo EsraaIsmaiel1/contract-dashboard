@@ -12,10 +12,14 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 | **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.                                                                                                                                                |
 | **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API).                                                                                                                                                           |
 | **Notifications** | Bell menu in the top bar reads the current user's notifications.                                                                                                                                                                                |
+| **Profile**       | Edit name, email, phone, location and bio; your contract stats, achievements and recent activity.                                                                                                                                               |
+| **Settings**      | Account details and timezone, notification preferences, password change, appearance preferences, all saved per user.                                                                                                                            |
 
 ### Not finished yet
 
-- **Profile** and **Settings** still show sample data from `src/lib/mockData.ts`; their save buttons don't persist anything.
+- Notification and appearance preferences are saved but nothing reads them yet: no emails are sent, and there is no dark mode, translation, or currency/date formatting by preference.
+- Changing your password doesn't sign out other sessions (sessions are stateless JWTs).
+- No two-factor authentication or avatar upload.
 - **Password reset emails** are not sent. In development the reset link is printed to the server log.
 - Nothing creates notifications yet, and they can't be marked as read.
 - No admin screen for managing users or roles.

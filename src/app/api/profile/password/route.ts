@@ -1,0 +1,29 @@
+import { NextResponse } from 'next/server';
+import * as bcrypt from 'bcrypt';
+import { prisma } from '@/lib/prisma';
+import { requireAuth } from '@/lib/requireAuth';
+import { passwordChangeSchema } from '@/lib/validations/profile';
+
+export async function POST(req: Request) {
+  const [user, errorRes] = await requireAuth();
+  if (errorRes) return errorRes;
+
+  const parsed = passwordChangeSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ message: parsed.error.issues[0].message }, { status: 400 });
+  }
+
+  const { password } = await prisma.user.findUniqueOrThrow({
+    where: { id: user.id },
+    select: { password: true },
+  });
+  if (!(await bcrypt.compare(parsed.data.currentPassword, password))) {
+    return NextResponse.json({ message: 'Current password is incorrect' }, { status: 400 });
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { password: await bcrypt.hash(parsed.data.newPassword, 10) },
+  });
+  return NextResponse.json({ message: 'Password updated' });
+}

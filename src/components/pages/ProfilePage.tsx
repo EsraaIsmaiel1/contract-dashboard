@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import {
-  Camera,
   Mail,
   Phone,
   Calendar,
@@ -19,71 +19,156 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import { SkeletonLoader } from '@/components/SkeletonLoader';
+import { EmptyState } from '@/components/EmptyState';
 import { toast } from 'sonner';
-import { currentUser, contracts, activities } from '@/lib/mockData';
+import { useProfile, useUpdateProfile, type Profile } from '@/lib/queries/profile';
+
+type ProfileForm = Pick<Profile, 'name' | 'email'> & {
+  phone: string;
+  location: string;
+  bio: string;
+};
+
+const formatCurrency = (value: number) =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+  }).format(value);
+
+const formatDateTime = (dateString: string) =>
+  new Date(dateString).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
+const roleBadgeColor: Record<Profile['role'], string> = {
+  admin: 'bg-purple-100 text-purple-800',
+  sales: 'bg-blue-100 text-blue-800',
+  viewer: 'bg-gray-100 text-gray-800',
+};
 
 export function ProfilePage() {
-  const [isEditing, setIsEditing] = useState(false);
+  const profileQuery = useProfile();
+  const updateProfile = useUpdateProfile();
+  const [form, setForm] = useState<ProfileForm | null>(null);
 
-  const userContracts = contracts.filter((c) => c.createdBy === currentUser.name);
-  const userActivities = activities.filter((a) => a.user === currentUser.name);
+  const header = (
+    <div>
+      <h1 className="text-2xl font-semibold text-gray-900">Profile</h1>
+      <p className="text-gray-600 mt-1">Manage your personal information and view your activity</p>
+    </div>
+  );
 
-  const stats = {
-    contractsCreated: userContracts.length,
-    totalValue: userContracts.reduce((sum, c) => sum + c.value, 0),
-    approvedContracts: userContracts.filter((c) => c.status === 'approved').length,
-    recentActivity: userActivities.length,
+  if (profileQuery.isPending) {
+    return (
+      <div className="p-6 space-y-6">
+        {header}
+        <SkeletonLoader type="details" />
+      </div>
+    );
+  }
+
+  if (profileQuery.isError) {
+    return (
+      <div className="p-6 space-y-6">
+        {header}
+        <EmptyState
+          type="error"
+          title="Couldn't load your profile"
+          description={profileQuery.error.message}
+          action={{ label: 'Try again', onClick: () => profileQuery.refetch() }}
+        />
+      </div>
+    );
+  }
+
+  const profile = profileQuery.data;
+  const { stats } = profile;
+  const isEditing = form !== null;
+
+  const achievements = [
+    {
+      title: 'First Contract',
+      description: 'Created your first contract',
+      earned: stats.contractsCreated >= 1,
+      icon: Award,
+      color: 'purple',
+    },
+    {
+      title: 'Rising Star',
+      description: '5+ approved contracts',
+      earned: stats.approvedContracts >= 5,
+      icon: TrendingUp,
+      color: 'blue',
+    },
+    {
+      title: 'Deal Maker',
+      description: '$500K+ in contracts',
+      earned: stats.totalValue >= 500_000,
+      icon: Briefcase,
+      color: 'green',
+    },
+  ] as const;
+  const tileColors = {
+    purple: { tile: 'bg-purple-50', icon: 'bg-purple-100 text-purple-600' },
+    blue: { tile: 'bg-blue-50', icon: 'bg-blue-100 text-blue-600' },
+    green: { tile: 'bg-green-50', icon: 'bg-green-100 text-green-600' },
+    locked: { tile: 'bg-gray-50 opacity-60', icon: 'bg-gray-100 text-gray-400' },
   };
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(value);
-  };
+  const startEditing = () =>
+    setForm({
+      name: profile.name,
+      email: profile.email,
+      phone: profile.phone ?? '',
+      location: profile.location ?? '',
+      bio: profile.bio ?? '',
+    });
 
-  const formatDateTime = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
+  const field =
+    (key: keyof ProfileForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm((f) => f && { ...f, [key]: e.target.value });
+
+  const handleSaveProfile = () => {
+    if (!form) return;
+    updateProfile.mutate(form, {
+      onSuccess: () => {
+        setForm(null);
+        toast.success('Profile updated successfully');
+      },
+      onError: (err) => toast.error(err.message),
     });
   };
 
-  const handleSaveProfile = () => {
-    setIsEditing(false);
-    toast.success('Profile updated successfully');
-  };
-
-  const handleCancelEdit = () => {
-    setIsEditing(false);
-  };
-
-  const getRoleBadgeColor = (role: string) => {
-    switch (role) {
-      case 'admin':
-        return 'bg-purple-100 text-purple-800';
-      case 'sales':
-        return 'bg-blue-100 text-blue-800';
-      case 'viewer':
-        return 'bg-gray-100 text-gray-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
+  const details = [
+    { icon: Mail, value: profile.email },
+    { icon: Phone, value: profile.phone },
+    { icon: MapPin, value: profile.location },
+    {
+      icon: Calendar,
+      value: `Joined ${new Date(profile.createdAt).toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric',
+      })}`,
+    },
+  ];
 
   return (
     <div className="p-6 space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900">Profile</h1>
-        <p className="text-gray-600 mt-1">
-          Manage your personal information and view your activity
-        </p>
-      </div>
+      {header}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Profile Info */}
@@ -92,31 +177,32 @@ export function ProfilePage() {
           <div className="bg-white border border-gray-200 rounded-xl p-6">
             <div className="flex items-start justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className="relative">
-                  <div className="w-20 h-20 bg-indigo-600 rounded-full flex items-center justify-center text-white text-2xl font-semibold">
-                    {currentUser.avatar}
-                  </div>
-                  <button className="absolute bottom-0 right-0 w-8 h-8 bg-white border-2 border-gray-200 rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors">
-                    <Camera className="w-4 h-4 text-gray-600" />
-                  </button>
+                <div className="w-20 h-20 bg-indigo-600 rounded-full flex items-center justify-center text-white text-2xl font-semibold">
+                  {initials(profile.name)}
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900">{currentUser.name}</h2>
-                  <Badge className={`mt-1 ${getRoleBadgeColor(currentUser.role)}`}>
-                    {currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}
+                  <h2 className="text-xl font-semibold text-gray-900">{profile.name}</h2>
+                  <Badge className={`mt-1 ${roleBadgeColor[profile.role]}`}>
+                    {profile.role.charAt(0).toUpperCase() + profile.role.slice(1)}
                   </Badge>
                 </div>
               </div>
               {!isEditing ? (
-                <Button variant="outline" onClick={() => setIsEditing(true)}>
+                <Button variant="outline" onClick={startEditing}>
                   Edit Profile
                 </Button>
               ) : (
                 <div className="flex gap-2">
-                  <Button variant="outline" onClick={handleCancelEdit}>
+                  <Button
+                    variant="outline"
+                    onClick={() => setForm(null)}
+                    disabled={updateProfile.isPending}
+                  >
                     Cancel
                   </Button>
-                  <Button onClick={handleSaveProfile}>Save Changes</Button>
+                  <Button onClick={handleSaveProfile} disabled={updateProfile.isPending}>
+                    {updateProfile.isPending ? 'Saving...' : 'Save Changes'}
+                  </Button>
                 </div>
               )}
             </div>
@@ -127,49 +213,57 @@ export function ProfilePage() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name</Label>
-                    <Input id="firstName" defaultValue="Sarah" />
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name" value={form.name} onChange={field('name')} />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name</Label>
-                    <Input id="lastName" defaultValue="Johnson" />
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" value={form.email} onChange={field('email')} />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" defaultValue={currentUser.email} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
-                  <Input id="phone" placeholder="+1 (555) 123-4567" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="location">Location</Label>
-                  <Input id="location" placeholder="San Francisco, CA" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={form.phone}
+                      onChange={field('phone')}
+                      placeholder="+1 (555) 123-4567"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="location">Location</Label>
+                    <Input
+                      id="location"
+                      value={form.location}
+                      onChange={field('location')}
+                      placeholder="San Francisco, CA"
+                    />
+                  </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="bio">Bio</Label>
-                  <Textarea id="bio" placeholder="Tell us about yourself..." rows={4} />
+                  <Textarea
+                    id="bio"
+                    value={form.bio}
+                    onChange={field('bio')}
+                    placeholder="Tell us about yourself..."
+                    rows={4}
+                  />
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center gap-3 text-gray-700">
-                  <Mail className="w-5 h-5 text-gray-400" />
-                  <span>{currentUser.email}</span>
-                </div>
-                <div className="flex items-center gap-3 text-gray-700">
-                  <Phone className="w-5 h-5 text-gray-400" />
-                  <span>+1 (555) 123-4567</span>
-                </div>
-                <div className="flex items-center gap-3 text-gray-700">
-                  <MapPin className="w-5 h-5 text-gray-400" />
-                  <span>San Francisco, CA</span>
-                </div>
-                <div className="flex items-center gap-3 text-gray-700">
-                  <Calendar className="w-5 h-5 text-gray-400" />
-                  <span>Joined January 2025</span>
-                </div>
+                {details
+                  .filter((d) => d.value)
+                  .map(({ icon: Icon, value }) => (
+                    <div key={value} className="flex items-center gap-3 text-gray-700">
+                      <Icon className="w-5 h-5 text-gray-400" />
+                      <span>{value}</span>
+                    </div>
+                  ))}
+                {profile.bio && <p className="text-gray-700 whitespace-pre-line">{profile.bio}</p>}
               </div>
             )}
           </div>
@@ -177,121 +271,104 @@ export function ProfilePage() {
           {/* Recent Activity */}
           <div className="bg-white border border-gray-200 rounded-xl p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
-            <div className="space-y-4">
-              {userActivities.slice(0, 5).map((activity) => (
-                <div key={activity.id} className="flex gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
-                    <FileText className="w-5 h-5 text-indigo-600" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-900">{activity.action}</p>
-                    <p className="text-sm text-gray-600 mt-1">{activity.description}</p>
-                    <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {formatDateTime(activity.timestamp)}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {profile.activities.length === 0 ? (
+              <p className="text-sm text-gray-500">
+                No activity yet. Creating or updating a contract shows up here.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {profile.activities.map((activity) => (
+                  <Link
+                    key={activity.id}
+                    href={`/dashboard/contracts/${activity.contractId}`}
+                    className="flex gap-4 rounded-lg -m-2 p-2 hover:bg-gray-50"
+                  >
+                    <div className="flex-shrink-0 w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                      <FileText className="w-5 h-5 text-indigo-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-gray-900">{activity.action}</p>
+                      <p className="text-sm text-gray-600 mt-1">{activity.description}</p>
+                      <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {formatDateTime(activity.createdAt)}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Right Column - Stats */}
         <div className="space-y-6">
-          {/* Performance Stats */}
           <div className="bg-white border border-gray-200 rounded-xl p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Performance</h3>
             <div className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-gray-400" />
-                    <span className="text-sm text-gray-600">Contracts Created</span>
-                  </div>
-                  <span className="text-2xl font-semibold text-gray-900">
-                    {stats.contractsCreated}
-                  </span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-gray-400" />
+                  <span className="text-sm text-gray-600">Contracts Created</span>
                 </div>
+                <span className="text-2xl font-semibold text-gray-900">
+                  {stats.contractsCreated}
+                </span>
               </div>
               <Separator />
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <Award className="w-4 h-4 text-gray-400" />
-                    <span className="text-sm text-gray-600">Approved</span>
-                  </div>
-                  <span className="text-2xl font-semibold text-green-600">
-                    {stats.approvedContracts}
-                  </span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Award className="w-4 h-4 text-gray-400" />
+                  <span className="text-sm text-gray-600">Approved</span>
                 </div>
+                <span className="text-2xl font-semibold text-green-600">
+                  {stats.approvedContracts}
+                </span>
               </div>
               <Separator />
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-gray-400" />
-                    <span className="text-sm text-gray-600">Total Value</span>
-                  </div>
-                  <span className="text-2xl font-semibold text-gray-900">
-                    {formatCurrency(stats.totalValue)}
-                  </span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-gray-400" />
+                  <span className="text-sm text-gray-600">Total Value</span>
                 </div>
+                <span className="text-2xl font-semibold text-gray-900">
+                  {formatCurrency(stats.totalValue)}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Achievements */}
           <div className="bg-white border border-gray-200 rounded-xl p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Achievements</h3>
             <div className="space-y-3">
-              <div className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg">
-                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                  <Award className="w-5 h-5 text-purple-600" />
-                </div>
-                <div>
-                  <div className="font-medium text-gray-900">First Contract</div>
-                  <div className="text-xs text-gray-600">Created your first contract</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg">
-                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-blue-600" />
-                </div>
-                <div>
-                  <div className="font-medium text-gray-900">Rising Star</div>
-                  <div className="text-xs text-gray-600">5+ approved contracts</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
-                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                  <Briefcase className="w-5 h-5 text-green-600" />
-                </div>
-                <div>
-                  <div className="font-medium text-gray-900">Deal Maker</div>
-                  <div className="text-xs text-gray-600">$500K+ in contracts</div>
-                </div>
-              </div>
+              {achievements.map(({ title, description, earned, icon: Icon, color }) => {
+                const c = tileColors[earned ? color : 'locked'];
+                return (
+                  <div key={title} className={`flex items-center gap-3 p-3 rounded-lg ${c.tile}`}>
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center ${c.icon}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-medium text-gray-900">{title}</div>
+                      <div className="text-xs text-gray-600">{description}</div>
+                    </div>
+                    {!earned && <span className="text-xs text-gray-500">Locked</span>}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Quick Actions */}
           <div className="bg-white border border-gray-200 rounded-xl p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-            <div className="space-y-2">
-              <Button variant="outline" className="w-full justify-start">
+            <Button variant="outline" className="w-full justify-start" asChild>
+              <Link href="/dashboard/contracts">
                 <FileText className="w-4 h-4 mr-2" />
-                View My Contracts
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Calendar className="w-4 h-4 mr-2" />
-                Schedule Meeting
-              </Button>
-              <Button variant="outline" className="w-full justify-start">
-                <Mail className="w-4 h-4 mr-2" />
-                Contact Support
-              </Button>
-            </div>
+                View Contracts
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
