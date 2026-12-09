@@ -57,9 +57,7 @@ type ContractsResponse = {
   pageSize: number;
 };
 
-async function fetchContracts(
-  filters: ContractFilters = {},
-): Promise<ContractsResponse> {
+async function fetchContracts(filters: ContractFilters = {}): Promise<ContractsResponse> {
   const params = new URLSearchParams();
   if (filters.search) params.set('search', filters.search);
   if (filters.status) params.set('status', filters.status);
@@ -144,11 +142,11 @@ export function useCreateContract(
   return useMutation({
     ...options,
     mutationFn: createContract,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.contracts.all });
       qc.invalidateQueries({ queryKey: queryKeys.clients.all });
       qc.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      options?.onSuccess?.(data, variables, context);
+      options?.onSuccess?.(data, variables, onMutateResult, context);
     },
   });
 }
@@ -164,29 +162,27 @@ export function useUpdateContract(
   return useMutation({
     ...options,
     mutationFn: updateContract,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.contracts.all });
       qc.invalidateQueries({
         queryKey: queryKeys.contracts.detail(variables.id),
       });
       qc.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      options?.onSuccess?.(data, variables, context);
+      options?.onSuccess?.(data, variables, onMutateResult, context);
     },
   });
 }
 
-export function useDeleteContract(
-  options?: UseMutationOptions<void, Error, string>,
-) {
+export function useDeleteContract(options?: UseMutationOptions<void, Error, string>) {
   const qc = useQueryClient();
   return useMutation({
     ...options,
     mutationFn: deleteContract,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.contracts.all });
       qc.invalidateQueries({ queryKey: queryKeys.clients.all });
       qc.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      options?.onSuccess?.(data, variables, context);
+      options?.onSuccess?.(data, variables, onMutateResult, context);
     },
   });
 }

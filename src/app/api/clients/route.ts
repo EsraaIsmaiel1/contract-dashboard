@@ -65,14 +65,13 @@ export async function POST(req: Request) {
   if (user.role === 'VIEWER') return forbiddenResponse();
 
   const body = await req.json();
-  const { name, contactName, email, phone, industry, status, address, website } =
-    body as Record<string, string>;
+  const { name, contactName, email, phone, industry, status, address, website } = body as Record<
+    string,
+    string
+  >;
 
   if (!name || !contactName || !email || !phone || !industry || !address) {
-    return NextResponse.json(
-      { message: 'Missing required fields' },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
   }
 
   const client = await prisma.client.create({

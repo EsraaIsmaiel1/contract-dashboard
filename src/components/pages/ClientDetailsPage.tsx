@@ -59,10 +59,18 @@ export function ClientDetailsPage() {
   const clientContracts = client.contracts ?? [];
 
   const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(value);
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 0,
+    }).format(value);
 
   const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    new Date(dateString).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
 
   const handleEditSubmit = (data: ClientFormData) => {
     updateMutation.mutate({ id: client.id, data });
@@ -119,7 +127,10 @@ export function ClientDetailsPage() {
                 </span>
               </div>
               <div className="flex items-center gap-2 mb-3">
-                <Badge variant="secondary" className="bg-indigo-50 text-indigo-700 border-indigo-100">
+                <Badge
+                  variant="secondary"
+                  className="bg-indigo-50 text-indigo-700 border-indigo-100"
+                >
                   {client.industry}
                 </Badge>
                 <span className="text-gray-400">&middot;</span>
@@ -130,7 +141,10 @@ export function ClientDetailsPage() {
               <div className="flex flex-wrap gap-4">
                 <div className="flex items-center gap-1.5 text-sm text-gray-600">
                   <Mail className="w-4 h-4 text-gray-400" />
-                  <a href={`mailto:${client.email}`} className="hover:text-indigo-600 transition-colors">
+                  <a
+                    href={`mailto:${client.email}`}
+                    className="hover:text-indigo-600 transition-colors"
+                  >
                     {client.email}
                   </a>
                 </div>
@@ -193,7 +207,8 @@ export function ClientDetailsPage() {
           </div>
           <div className="text-2xl font-semibold text-gray-900">
             {Math.floor(
-              (new Date().getTime() - new Date(client.joinedDate).getTime()) / (1000 * 60 * 60 * 24 * 30)
+              (new Date().getTime() - new Date(client.joinedDate).getTime()) /
+                (1000 * 60 * 60 * 24 * 30),
             )}
           </div>
           <div className="text-sm text-gray-500 mt-0.5">Months as Client</div>
@@ -212,30 +227,46 @@ export function ClientDetailsPage() {
               <div className="py-12 text-center">
                 <FileText className="w-10 h-10 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No contracts yet</p>
-                <p className="text-sm text-gray-400 mt-1">Contracts created for this client will appear here</p>
+                <p className="text-sm text-gray-400 mt-1">
+                  Contracts created for this client will appear here
+                </p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead className="bg-gray-50 border-b border-gray-200">
                     <tr>
-                      <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                      <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Value</th>
-                      <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                      <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                      <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Description
+                      </th>
+                      <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Value
+                      </th>
+                      <th className="px-5 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th className="px-5 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {clientContracts.map((contract) => (
                       <tr key={contract.id} className="hover:bg-gray-50 transition-colors">
                         <td className="px-5 py-3.5">
-                          <span className="text-sm text-gray-600 line-clamp-1">{contract.description}</span>
+                          <span className="text-sm text-gray-600 line-clamp-1">
+                            {contract.description}
+                          </span>
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span className="text-sm font-medium text-gray-900">{formatCurrency(contract.value)}</span>
+                          <span className="text-sm font-medium text-gray-900">
+                            {formatCurrency(contract.value)}
+                          </span>
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusColors[contract.status]}`}>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusColors[contract.status]}`}
+                          >
                             {contract.status}
                           </span>
                         </td>
@@ -262,7 +293,9 @@ export function ClientDetailsPage() {
             <h3 className="font-semibold text-gray-900 mb-4">Company Details</h3>
             <div className="space-y-4">
               <div>
-                <div className="text-xs text-gray-500 mb-1 uppercase tracking-wider">Primary Contact</div>
+                <div className="text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                  Primary Contact
+                </div>
                 <div className="text-sm font-medium text-gray-900">{client.contactName}</div>
               </div>
               <div className="border-t border-gray-100 pt-4">
@@ -291,8 +324,12 @@ export function ClientDetailsPage() {
                 <div className="text-sm font-medium text-gray-900">{client.industry}</div>
               </div>
               <div className="border-t border-gray-100 pt-4">
-                <div className="text-xs text-gray-500 mb-1 uppercase tracking-wider">Client Since</div>
-                <div className="text-sm font-medium text-gray-900">{formatDate(client.joinedDate)}</div>
+                <div className="text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                  Client Since
+                </div>
+                <div className="text-sm font-medium text-gray-900">
+                  {formatDate(client.joinedDate)}
+                </div>
               </div>
             </div>
           </div>
@@ -304,7 +341,9 @@ export function ClientDetailsPage() {
                 const count = clientContracts.filter((c) => c.status === status).length;
                 return (
                   <div key={status} className="flex items-center justify-between">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusColors[status]}`}>
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${statusColors[status]}`}
+                    >
                       {status}
                     </span>
                     <span className="text-sm font-medium text-gray-900">{count}</span>

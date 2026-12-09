@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X, Building2 } from 'lucide-react';
 
 export interface ClientFormData {
@@ -48,13 +48,16 @@ const emptyForm: ClientFormData = {
 export function ClientModal({ isOpen, onClose, onSubmit, initialData, mode }: ClientModalProps) {
   const [formData, setFormData] = useState<ClientFormData>(initialData || emptyForm);
   const [errors, setErrors] = useState<Partial<ClientFormData>>({});
+  const [wasOpen, setWasOpen] = useState(isOpen);
 
-  useEffect(() => {
+  // Reset the form only when the modal opens, so a refetch of initialData can't wipe edits.
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setFormData(initialData || emptyForm);
       setErrors({});
     }
-  }, [isOpen, initialData]);
+  }
 
   if (!isOpen) return null;
 
@@ -63,7 +66,8 @@ export function ClientModal({ isOpen, onClose, onSubmit, initialData, mode }: Cl
     if (!formData.name.trim()) newErrors.name = 'Company name is required';
     if (!formData.contactName.trim()) newErrors.contactName = 'Contact name is required';
     if (!formData.email.trim()) newErrors.email = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Invalid email address';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
+      newErrors.email = 'Invalid email address';
     if (!formData.phone.trim()) newErrors.phone = 'Phone is required';
     if (!formData.address.trim()) newErrors.address = 'Address is required';
     setErrors(newErrors);
@@ -107,7 +111,9 @@ export function ClientModal({ isOpen, onClose, onSubmit, initialData, mode }: Cl
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {/* Company Info */}
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Company Information</p>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+              Company Information
+            </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -122,13 +128,17 @@ export function ClientModal({ isOpen, onClose, onSubmit, initialData, mode }: Cl
                 {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">Industry <span className="text-red-500">*</span></label>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Industry <span className="text-red-500">*</span>
+                </label>
                 <select
                   {...field('industry')}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white"
                 >
                   {INDUSTRIES.map((ind) => (
-                    <option key={ind} value={ind}>{ind}</option>
+                    <option key={ind} value={ind}>
+                      {ind}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -137,7 +147,9 @@ export function ClientModal({ isOpen, onClose, onSubmit, initialData, mode }: Cl
 
           {/* Contact Info */}
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Contact Details</p>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+              Contact Details
+            </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -149,7 +161,9 @@ export function ClientModal({ isOpen, onClose, onSubmit, initialData, mode }: Cl
                   className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm ${errors.contactName ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
                   placeholder="e.g. John Doe"
                 />
-                {errors.contactName && <p className="text-xs text-red-500 mt-1">{errors.contactName}</p>}
+                {errors.contactName && (
+                  <p className="text-xs text-red-500 mt-1">{errors.contactName}</p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -190,7 +204,9 @@ export function ClientModal({ isOpen, onClose, onSubmit, initialData, mode }: Cl
 
           {/* Address & Website */}
           <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Location</p>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+              Location
+            </p>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">

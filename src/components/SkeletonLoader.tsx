@@ -7,7 +7,10 @@ export function SkeletonLoader({ type }: SkeletonLoaderProps) {
     return (
       <div className="space-y-3">
         {[...Array(5)].map((_, i) => (
-          <div key={i} className="flex items-center gap-4 p-4 bg-white border border-gray-200 rounded-lg">
+          <div
+            key={i}
+            className="flex items-center gap-4 p-4 bg-white border border-gray-200 rounded-lg"
+          >
             <div className="h-4 w-32 bg-gray-200 rounded animate-pulse" />
             <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
             <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />

@@ -14,15 +14,10 @@ export type AuthUser = {
  *   const [user, errorRes] = await requireAuth();
  *   if (errorRes) return errorRes;
  */
-export async function requireAuth(): Promise<
-  [AuthUser, null] | [null, NextResponse]
-> {
+export async function requireAuth(): Promise<[AuthUser, null] | [null, NextResponse]> {
   const user = await getCurrentUser();
   if (!user) {
-    return [
-      null,
-      NextResponse.json({ message: 'Unauthorized' }, { status: 401 }),
-    ];
+    return [null, NextResponse.json({ message: 'Unauthorized' }, { status: 401 })];
   }
   return [user as AuthUser, null];
 }

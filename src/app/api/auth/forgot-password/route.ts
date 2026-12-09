@@ -6,10 +6,7 @@ export async function POST(req: Request) {
   const { email } = (await req.json()) as { email?: string };
 
   if (!email) {
-    return NextResponse.json(
-      { message: 'Email is required' },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: 'Email is required' }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
@@ -28,9 +25,9 @@ export async function POST(req: Request) {
     data: { token, expiresAt, userId: user.id },
   });
 
-  // In production you'd send an email with a link like:
-  // `${process.env.NEXT_PUBLIC_APP_URL}/reset-password?token=${token}`
-  console.log(`[DEV] Password reset token for ${email}: ${token}`);
+  // shortcut: link is only logged, not emailed; add an email provider before production.
+  const resetUrl = new URL(`/reset-password?token=${token}`, req.url).toString();
+  console.log(`[DEV] Password reset link for ${email}: ${resetUrl}`);
 
   return NextResponse.json({
     message: 'If an account exists with this email, a reset link has been sent.',

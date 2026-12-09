@@ -12,7 +12,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ type, title, description, action }: EmptyStateProps) {
   const Icon = type === 'no-results' ? Search : type === 'error' ? AlertCircle : FileX;
-  
+
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
       <div className="rounded-full bg-gray-100 p-4 mb-4">

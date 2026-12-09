@@ -1,18 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  User,
-  Bell,
-  Lock,
-  CreditCard,
-  Palette,
-  Globe,
-  Shield,
-  Mail,
-  Smartphone,
-  HelpCircle
-} from 'lucide-react';
+import { User, Bell, Lock, Palette, Shield, Mail, Smartphone } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -117,11 +106,7 @@ export function SettingsPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  defaultValue={currentUser.email}
-                />
+                <Input id="email" type="email" defaultValue={currentUser.email} />
               </div>
 
               <div className="space-y-2">
@@ -133,7 +118,9 @@ export function SettingsPage() {
                 <Label htmlFor="role">Role</Label>
                 <Input
                   id="role"
-                  defaultValue={currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}
+                  defaultValue={
+                    currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)
+                  }
                   disabled
                   className="bg-gray-50"
                 />
@@ -183,10 +170,7 @@ export function SettingsPage() {
                         <div className="text-sm text-gray-600">Receive notifications via email</div>
                       </div>
                     </div>
-                    <Switch
-                      checked={emailNotifications}
-                      onCheckedChange={setEmailNotifications}
-                    />
+                    <Switch checked={emailNotifications} onCheckedChange={setEmailNotifications} />
                   </div>
 
                   <div className="flex items-center justify-between">
@@ -194,13 +178,12 @@ export function SettingsPage() {
                       <Smartphone className="w-5 h-5 text-gray-400" />
                       <div>
                         <div className="font-medium text-gray-900">Push Notifications</div>
-                        <div className="text-sm text-gray-600">Receive push notifications on your devices</div>
+                        <div className="text-sm text-gray-600">
+                          Receive push notifications on your devices
+                        </div>
                       </div>
                     </div>
-                    <Switch
-                      checked={pushNotifications}
-                      onCheckedChange={setPushNotifications}
-                    />
+                    <Switch checked={pushNotifications} onCheckedChange={setPushNotifications} />
                   </div>
                 </div>
               </div>
@@ -217,10 +200,7 @@ export function SettingsPage() {
                         Get notified when contracts are created or updated
                       </div>
                     </div>
-                    <Switch
-                      checked={contractUpdates}
-                      onCheckedChange={setContractUpdates}
-                    />
+                    <Switch checked={contractUpdates} onCheckedChange={setContractUpdates} />
                   </div>
 
                   <div className="flex items-center justify-between">
@@ -230,17 +210,17 @@ export function SettingsPage() {
                         Receive a weekly summary of your contract activity
                       </div>
                     </div>
-                    <Switch
-                      checked={weeklyReport}
-                      onCheckedChange={setWeeklyReport}
-                    />
+                    <Switch checked={weeklyReport} onCheckedChange={setWeeklyReport} />
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="flex justify-end">
-              <Button onClick={handleSaveNotifications} className="bg-indigo-600 hover:bg-indigo-700">
+              <Button
+                onClick={handleSaveNotifications}
+                className="bg-indigo-600 hover:bg-indigo-700"
+              >
                 Save Preferences
               </Button>
             </div>
@@ -271,7 +251,10 @@ export function SettingsPage() {
                     <Label htmlFor="confirmPassword">Confirm New Password</Label>
                     <Input id="confirmPassword" type="password" />
                   </div>
-                  <Button onClick={handleChangePassword} className="bg-indigo-600 hover:bg-indigo-700">
+                  <Button
+                    onClick={handleChangePassword}
+                    className="bg-indigo-600 hover:bg-indigo-700"
+                  >
                     Update Password
                   </Button>
                 </div>
@@ -291,10 +274,7 @@ export function SettingsPage() {
                       </div>
                     </div>
                   </div>
-                  <Switch
-                    checked={twoFactorEnabled}
-                    onCheckedChange={setTwoFactorEnabled}
-                  />
+                  <Switch checked={twoFactorEnabled} onCheckedChange={setTwoFactorEnabled} />
                 </div>
               </div>
 

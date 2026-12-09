@@ -8,8 +8,8 @@ ContractFlow helps teams manage contracts with role-based access. **Admins**, **
 
 ### Target Users
 
-| Role    | Description                                      |
-|---------|--------------------------------------------------|
+| Role       | Description                                         |
+| ---------- | --------------------------------------------------- |
 | **Admin**  | Full access: manage contracts, users, and approvals |
 | **Sales**  | Create and edit contracts; submit for approval      |
 | **Viewer** | Read-only access to contracts and reports           |
@@ -30,16 +30,16 @@ ContractFlow helps teams manage contracts with role-based access. **Admins**, **
 
 ## Tech Stack
 
-| Layer        | Technology |
-|-------------|------------|
-| **Framework** | [Next.js 16](https://nextjs.org) (App Router) |
-| **UI**        | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com) |
-| **Database**  | [PostgreSQL](https://www.postgresql.org) with [Prisma](https://www.prisma.io) |
-| **Auth**      | JWT (httpOnly cookies), [bcrypt](https://github.com/kelektiv/node.bcrypt.js) |
-| **Validation**| [Zod](https://zod.dev) |
-| **Charts**    | [Recharts](https://recharts.org) |
-| **Icons**     | [Lucide React](https://lucide.dev) |
-| **Language**  | TypeScript |
+| Layer          | Technology                                                                    |
+| -------------- | ----------------------------------------------------------------------------- |
+| **Framework**  | [Next.js 16](https://nextjs.org) (App Router)                                 |
+| **UI**         | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com)      |
+| **Database**   | [PostgreSQL](https://www.postgresql.org) with [Prisma](https://www.prisma.io) |
+| **Auth**       | JWT (httpOnly cookies), [bcrypt](https://github.com/kelektiv/node.bcrypt.js)  |
+| **Validation** | [Zod](https://zod.dev)                                                        |
+| **Charts**     | [Recharts](https://recharts.org)                                              |
+| **Icons**      | [Lucide React](https://lucide.dev)                                            |
+| **Language**   | TypeScript                                                                    |
 
 ## Design Guidelines
 
@@ -118,12 +118,12 @@ prisma/
 
 ## Scripts
 
-| Command            | Description                |
-|--------------------|----------------------------|
-| `npm run dev`      | Start dev server           |
-| `npm run build`    | Production build           |
-| `npm run start`    | Start production server    |
-| `npm run lint`     | Run ESLint                 |
+| Command               | Description                   |
+| --------------------- | ----------------------------- |
+| `npm run dev`         | Start dev server              |
+| `npm run build`       | Production build              |
+| `npm run start`       | Start production server       |
+| `npm run lint`        | Run ESLint                    |
 | `npm run prisma:seed` | Seed database (if configured) |
 
 ## Learn More

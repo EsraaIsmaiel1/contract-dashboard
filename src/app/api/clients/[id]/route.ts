@@ -58,8 +58,10 @@ export async function PATCH(req: Request, { params }: Params) {
 
   const { id } = await params;
   const body = await req.json();
-  const { name, contactName, email, phone, industry, status, address, website } =
-    body as Record<string, string>;
+  const { name, contactName, email, phone, industry, status, address, website } = body as Record<
+    string,
+    string
+  >;
 
   const client = await prisma.client.update({
     where: { id },

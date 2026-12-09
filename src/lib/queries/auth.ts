@@ -43,7 +43,7 @@ async function currentUserFetcher(): Promise<User | null> {
 // --- Query hooks ---
 
 export function useCurrentUser(
-  options?: Omit<UseQueryOptions<User | null>, 'queryKey' | 'queryFn'>
+  options?: Omit<UseQueryOptions<User | null>, 'queryKey' | 'queryFn'>,
 ) {
   return useQuery({
     queryKey: queryKeys.auth.currentUser(),
@@ -59,9 +59,7 @@ async function logoutFetcher(): Promise<void> {
 
 // --- Mutation hooks ---
 
-export function useLoginMutation(
-  options?: UseMutationOptions<User, Error, LoginInput>
-) {
+export function useLoginMutation(options?: UseMutationOptions<User, Error, LoginInput>) {
   const queryClient = useQueryClient();
   const { onSuccess: userOnSuccess, ...rest } = options ?? {};
 
@@ -75,19 +73,17 @@ export function useLoginMutation(
   });
 }
 
-export function useLogoutMutation(
-  options?: UseMutationOptions<void, Error, void>
-) {
+export function useLogoutMutation(options?: UseMutationOptions<void, Error, void>) {
   const queryClient = useQueryClient();
   const { onSuccess: userOnSuccess, ...rest } = options ?? {};
 
   return useMutation({
     ...rest,
     mutationFn: logoutFetcher,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       queryClient.setQueryData(queryKeys.auth.currentUser(), null);
       queryClient.clear();
-      userOnSuccess?.(data, variables, context);
+      userOnSuccess?.(data, variables, onMutateResult, context);
     },
   });
 }

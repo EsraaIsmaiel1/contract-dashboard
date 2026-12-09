@@ -96,12 +96,16 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
                       <div
                         key={notification.id}
                         className={`px-4 py-3 hover:bg-gray-50 cursor-pointer border-l-2 ${
-                          !notification.read ? 'border-indigo-600 bg-indigo-50/30' : 'border-transparent'
+                          !notification.read
+                            ? 'border-indigo-600 bg-indigo-50/30'
+                            : 'border-transparent'
                         }`}
                       >
                         <p className="text-sm text-gray-900">{notification.text}</p>
                         <p className="text-xs text-gray-500 mt-1">
-                          {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(notification.createdAt), {
+                            addSuffix: true,
+                          })}
                         </p>
                       </div>
                     ))
@@ -130,7 +134,11 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
 
           {showUserMenu && (
             <>
-              <div className="fixed inset-0 z-10" onClick={() => setShowUserMenu(false)} aria-hidden />
+              <div
+                className="fixed inset-0 z-10"
+                onClick={() => setShowUserMenu(false)}
+                aria-hidden
+              />
               <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20">
                 <div className="px-4 py-3 border-b border-gray-200">
                   <p className="text-sm font-medium text-gray-900">{user?.name}</p>

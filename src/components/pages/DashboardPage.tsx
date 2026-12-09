@@ -3,7 +3,18 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { TrendingUp, DollarSign, FileText, Clock, BarChart3 } from 'lucide-react';
-import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  LineChart,
+  Line,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts';
 import { contracts, revenueData, contractStatusData, kpiData } from '@/lib/mockData';
 import { StatusBadge } from '@/components/StatusBadge';
 
@@ -15,7 +26,7 @@ export function DashboardPage() {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
-      minimumFractionDigits: 0
+      minimumFractionDigits: 0,
     }).format(value);
   };
 
@@ -23,15 +34,15 @@ export function DashboardPage() {
     return new Date(dateString).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
-      year: 'numeric'
+      year: 'numeric',
     });
   };
 
-  const currentDate = new Date().toLocaleDateString('en-US', { 
-    weekday: 'long', 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
+  const currentDate = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
   });
 
   return (
@@ -67,13 +78,9 @@ export function DashboardPage() {
               <FileText className="w-6 h-6 text-green-600" />
             </div>
           </div>
-          <div className="text-2xl font-semibold text-gray-900 mb-1">
-            {kpiData.activeContracts}
-          </div>
+          <div className="text-2xl font-semibold text-gray-900 mb-1">{kpiData.activeContracts}</div>
           <div className="text-sm text-gray-600 mb-2">Active Contracts</div>
-          <div className="text-sm text-gray-500">
-            Currently in progress
-          </div>
+          <div className="text-sm text-gray-500">Currently in progress</div>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-6">
@@ -82,13 +89,9 @@ export function DashboardPage() {
               <Clock className="w-6 h-6 text-amber-600" />
             </div>
           </div>
-          <div className="text-2xl font-semibold text-gray-900 mb-1">
-            {kpiData.pendingApproval}
-          </div>
+          <div className="text-2xl font-semibold text-gray-900 mb-1">{kpiData.pendingApproval}</div>
           <div className="text-sm text-gray-600 mb-2">Pending Approval</div>
-          <div className="text-sm text-gray-500">
-            Awaiting review
-          </div>
+          <div className="text-sm text-gray-500">Awaiting review</div>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-6">
@@ -101,9 +104,7 @@ export function DashboardPage() {
             {formatCurrency(revenueData[revenueData.length - 1].revenue)}
           </div>
           <div className="text-sm text-gray-600 mb-2">Monthly Revenue</div>
-          <div className="text-sm text-gray-500">
-            February 2026
-          </div>
+          <div className="text-sm text-gray-500">February 2026</div>
         </div>
       </div>
 
@@ -122,7 +123,7 @@ export function DashboardPage() {
                 contentStyle={{
                   backgroundColor: 'white',
                   border: '1px solid #e5e7eb',
-                  borderRadius: '8px'
+                  borderRadius: '8px',
                 }}
               />
               <Line
@@ -163,10 +164,7 @@ export function DashboardPage() {
             {contractStatusData.map((item) => (
               <div key={item.name} className="flex items-center justify-between text-sm">
                 <div className="flex items-center gap-2">
-                  <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: item.fill }}
-                  />
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.fill }} />
                   <span className="text-gray-700">{item.name}</span>
                 </div>
                 <span className="font-medium text-gray-900">{item.value}</span>

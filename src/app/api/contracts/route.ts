@@ -81,20 +81,14 @@ export async function POST(req: Request) {
   };
 
   if (!clientId || value == null || !startDate || !endDate || !description) {
-    return NextResponse.json(
-      { message: 'Missing required fields' },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
   }
 
   const clientExists = await prisma.client.findUnique({
     where: { id: clientId },
   });
   if (!clientExists) {
-    return NextResponse.json(
-      { message: 'Client not found' },
-      { status: 404 },
-    );
+    return NextResponse.json({ message: 'Client not found' }, { status: 404 });
   }
 
   const contract = await prisma.contract.create({

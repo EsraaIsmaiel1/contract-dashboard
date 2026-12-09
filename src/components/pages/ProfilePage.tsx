@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { 
-  Camera, 
-  Mail, 
-  Phone, 
+import {
+  Camera,
+  Mail,
+  Phone,
   Calendar,
   MapPin,
   Briefcase,
   Award,
   TrendingUp,
   FileText,
-  Clock
+  Clock,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -25,30 +25,22 @@ import { currentUser, contracts, activities } from '@/lib/mockData';
 export function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
 
-  const userContracts = contracts.filter(c => c.createdBy === currentUser.name);
-  const userActivities = activities.filter(a => a.user === currentUser.name);
+  const userContracts = contracts.filter((c) => c.createdBy === currentUser.name);
+  const userActivities = activities.filter((a) => a.user === currentUser.name);
 
   const stats = {
     contractsCreated: userContracts.length,
     totalValue: userContracts.reduce((sum, c) => sum + c.value, 0),
-    approvedContracts: userContracts.filter(c => c.status === 'approved').length,
-    recentActivity: userActivities.length
+    approvedContracts: userContracts.filter((c) => c.status === 'approved').length,
+    recentActivity: userActivities.length,
   };
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
-      minimumFractionDigits: 0
+      minimumFractionDigits: 0,
     }).format(value);
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
   };
 
   const formatDateTime = (dateString: string) => {
@@ -57,7 +49,7 @@ export function ProfilePage() {
       day: 'numeric',
       year: 'numeric',
       hour: 'numeric',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   };
 
@@ -88,7 +80,9 @@ export function ProfilePage() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-semibold text-gray-900">Profile</h1>
-        <p className="text-gray-600 mt-1">Manage your personal information and view your activity</p>
+        <p className="text-gray-600 mt-1">
+          Manage your personal information and view your activity
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -114,24 +108,15 @@ export function ProfilePage() {
                 </div>
               </div>
               {!isEditing ? (
-                <Button
-                  variant="outline"
-                  onClick={() => setIsEditing(true)}
-                >
+                <Button variant="outline" onClick={() => setIsEditing(true)}>
                   Edit Profile
                 </Button>
               ) : (
                 <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={handleCancelEdit}
-                  >
+                  <Button variant="outline" onClick={handleCancelEdit}>
                     Cancel
                   </Button>
-                  <Button
-                    onClick={handleSaveProfile}
-                    className="bg-indigo-600 hover:bg-indigo-700"
-                  >
+                  <Button onClick={handleSaveProfile} className="bg-indigo-600 hover:bg-indigo-700">
                     Save Changes
                   </Button>
                 </div>
@@ -166,11 +151,7 @@ export function ProfilePage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="bio">Bio</Label>
-                  <Textarea
-                    id="bio"
-                    placeholder="Tell us about yourself..."
-                    rows={4}
-                  />
+                  <Textarea id="bio" placeholder="Tell us about yourself..." rows={4} />
                 </div>
               </div>
             ) : (

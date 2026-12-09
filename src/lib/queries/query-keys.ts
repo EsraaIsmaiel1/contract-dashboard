@@ -13,8 +13,7 @@ export const queryKeys = {
     all: ['contracts'] as const,
     list: (filters?: Record<string, string>) =>
       [...queryKeys.contracts.all, 'list', filters] as const,
-    detail: (id: string) =>
-      [...queryKeys.contracts.all, 'detail', id] as const,
+    detail: (id: string) => [...queryKeys.contracts.all, 'detail', id] as const,
   },
   dashboard: {
     all: ['dashboard'] as const,

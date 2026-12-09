@@ -178,7 +178,9 @@ export function ClientsPage() {
               <Building2 className="w-6 h-6 text-blue-600" />
             </div>
           </div>
-          <div className="text-2xl font-semibold text-gray-900 mb-1">{formatCurrency(totalValue)}</div>
+          <div className="text-2xl font-semibold text-gray-900 mb-1">
+            {formatCurrency(totalValue)}
+          </div>
           <div className="text-sm text-gray-600">Total Contract Value</div>
         </div>
       </div>
@@ -274,7 +276,11 @@ export function ClientsPage() {
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
                       <MoreVertical className="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -337,7 +343,9 @@ export function ClientsPage() {
                   </div>
                   <div>
                     <div className="text-xs text-gray-500 mb-0.5">Active Contracts</div>
-                    <div className="font-semibold text-gray-900 text-sm">{client.activeContracts}</div>
+                    <div className="font-semibold text-gray-900 text-sm">
+                      {client.activeContracts}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -371,8 +379,8 @@ export function ClientsPage() {
             </div>
             <p className="text-gray-700 mb-6">
               Are you sure you want to delete{' '}
-              <span className="font-semibold">{deletingClient.name}</span>? All associated data
-              will be permanently removed.
+              <span className="font-semibold">{deletingClient.name}</span>? All associated data will
+              be permanently removed.
             </p>
             <div className="flex justify-end gap-3">
               <button

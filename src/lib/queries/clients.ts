@@ -136,9 +136,9 @@ export function useCreateClient(
   return useMutation({
     ...options,
     mutationFn: createClient,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.clients.all });
-      options?.onSuccess?.(data, variables, context);
+      options?.onSuccess?.(data, variables, onMutateResult, context);
     },
   });
 }
@@ -154,24 +154,22 @@ export function useUpdateClient(
   return useMutation({
     ...options,
     mutationFn: updateClient,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.clients.all });
       qc.invalidateQueries({ queryKey: queryKeys.clients.detail(variables.id) });
-      options?.onSuccess?.(data, variables, context);
+      options?.onSuccess?.(data, variables, onMutateResult, context);
     },
   });
 }
 
-export function useDeleteClient(
-  options?: UseMutationOptions<void, Error, string>,
-) {
+export function useDeleteClient(options?: UseMutationOptions<void, Error, string>) {
   const qc = useQueryClient();
   return useMutation({
     ...options,
     mutationFn: deleteClient,
-    onSuccess: (data, variables, context) => {
+    onSuccess: (data, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.clients.all });
-      options?.onSuccess?.(data, variables, context);
+      options?.onSuccess?.(data, variables, onMutateResult, context);
     },
   });
 }

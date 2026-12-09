@@ -1,0 +1,4 @@
+.next
+coverage
+prisma/migrations
+package-lock.json

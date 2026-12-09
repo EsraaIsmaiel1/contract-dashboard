@@ -9,10 +9,7 @@ export async function POST(req: Request) {
   };
 
   if (!token || !password) {
-    return NextResponse.json(
-      { message: 'Token and new password are required' },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: 'Token and new password are required' }, { status: 400 });
   }
 
   if (password.length < 6) {
@@ -27,10 +24,7 @@ export async function POST(req: Request) {
   });
 
   if (!resetToken || resetToken.used || resetToken.expiresAt < new Date()) {
-    return NextResponse.json(
-      { message: 'Invalid or expired reset token' },
-      { status: 400 },
-    );
+    return NextResponse.json({ message: 'Invalid or expired reset token' }, { status: 400 });
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);

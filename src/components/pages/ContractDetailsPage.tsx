@@ -72,8 +72,7 @@ export function ContractDetailsPage() {
     return `${diffInDays} days ago`;
   };
 
-  const canEdit =
-    currentUser?.role === 'ADMIN' || currentUser?.role === 'SALES';
+  const canEdit = currentUser?.role === 'ADMIN' || currentUser?.role === 'SALES';
 
   const handleEditSubmit = (data: ContractFormData) => {
     updateMutation.mutate({
@@ -174,13 +173,16 @@ export function ContractDetailsPage() {
               </div>
               <div className="flex items-center justify-between py-3 border-b border-gray-200">
                 <span className="text-gray-600">Created Date</span>
-                <span className="font-medium text-gray-900">{formatDate(contract.createdDate)}</span>
+                <span className="font-medium text-gray-900">
+                  {formatDate(contract.createdDate)}
+                </span>
               </div>
               <div className="flex items-center justify-between py-3">
                 <span className="text-gray-600">Duration</span>
                 <span className="font-medium text-gray-900">
                   {Math.ceil(
-                    (new Date(contract.endDate).getTime() - new Date(contract.startDate).getTime()) /
+                    (new Date(contract.endDate).getTime() -
+                      new Date(contract.startDate).getTime()) /
                       (1000 * 60 * 60 * 24 * 30),
                   )}{' '}
                   months
@@ -235,7 +237,8 @@ export function ContractDetailsPage() {
       {!canEdit && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
           <p className="text-sm text-amber-800">
-            <strong>Note:</strong> You have view-only access to this contract. Contact an admin to make changes.
+            <strong>Note:</strong> You have view-only access to this contract. Contact an admin to
+            make changes.
           </p>
         </div>
       )}
