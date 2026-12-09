@@ -116,9 +116,7 @@ export function ProfilePage() {
                   <Button variant="outline" onClick={handleCancelEdit}>
                     Cancel
                   </Button>
-                  <Button onClick={handleSaveProfile} className="bg-indigo-600 hover:bg-indigo-700">
-                    Save Changes
-                  </Button>
+                  <Button onClick={handleSaveProfile}>Save Changes</Button>
                 </div>
               )}
             </div>

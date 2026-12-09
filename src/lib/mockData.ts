@@ -161,10 +161,10 @@ export const revenueData = [
 ];
 
 export const contractStatusData = [
-  { name: 'Approved', value: 4, fill: '#10b981' },
-  { name: 'Pending', value: 2, fill: '#f59e0b' },
-  { name: 'Rejected', value: 1, fill: '#ef4444' },
-  { name: 'Draft', value: 1, fill: '#6b7280' },
+  { name: 'Approved', value: 4, fill: 'var(--chart-2)' },
+  { name: 'Pending', value: 2, fill: 'var(--chart-3)' },
+  { name: 'Rejected', value: 1, fill: 'var(--chart-4)' },
+  { name: 'Draft', value: 1, fill: 'var(--chart-5)' },
 ];
 
 export const activities: Activity[] = [

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { FileText, ArrowLeft, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { Logo } from '@/components/Logo';
+import { ArrowLeft, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 
 export default function ResetPasswordForm({ token }: { token: string }) {
   const [password, setPassword] = useState('');
@@ -53,14 +54,11 @@ export default function ResetPasswordForm({ token }: { token: string }) {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-xl mb-4">
-            <FileText className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-semibold text-gray-900">ContractFlow</h1>
+          <Logo size="lg" />
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          <h2 className="text-3xl font-semibold text-gray-900 mb-2">Set a new password</h2>
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Set a new password</h1>
 
           {!token ? (
             <div className="flex items-start gap-3 p-4 mt-4 bg-red-50 border border-red-200 rounded-lg">

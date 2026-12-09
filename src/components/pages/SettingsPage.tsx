@@ -143,9 +143,7 @@ export function SettingsPage() {
             </div>
 
             <div className="flex justify-end">
-              <Button onClick={handleSaveAccount} className="bg-indigo-600 hover:bg-indigo-700">
-                Save Changes
-              </Button>
+              <Button onClick={handleSaveAccount}>Save Changes</Button>
             </div>
           </TabsContent>
 
@@ -368,9 +366,7 @@ export function SettingsPage() {
             </div>
 
             <div className="flex justify-end">
-              <Button onClick={handleSaveAppearance} className="bg-indigo-600 hover:bg-indigo-700">
-                Save Changes
-              </Button>
+              <Button onClick={handleSaveAppearance}>Save Changes</Button>
             </div>
           </TabsContent>
         </Tabs>

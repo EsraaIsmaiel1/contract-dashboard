@@ -115,7 +115,7 @@ export function DashboardPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-6">Revenue Overview</h2>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={revenueData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
               <XAxis dataKey="month" stroke="#9ca3af" />
               <YAxis stroke="#9ca3af" tickFormatter={(value) => `$${value / 1000}k`} />
               <Tooltip
@@ -129,9 +129,9 @@ export function DashboardPage() {
               <Line
                 type="monotone"
                 dataKey="revenue"
-                stroke="#4f46e5"
+                stroke="var(--chart-1)"
                 strokeWidth={2}
-                dot={{ fill: '#4f46e5', r: 4 }}
+                dot={{ fill: 'var(--chart-1)', r: 4 }}
                 activeDot={{ r: 6 }}
               />
             </LineChart>
@@ -150,7 +150,6 @@ export function DashboardPage() {
                 labelLine={false}
                 label={({ name, value }) => `${name}: ${value}`}
                 outerRadius={80}
-                fill="#8884d8"
                 dataKey="value"
               >
                 {contractStatusData.map((entry, index) => (

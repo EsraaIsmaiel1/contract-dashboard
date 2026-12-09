@@ -1,133 +1,154 @@
 # ContractFlow
 
-A modern SaaS web dashboard for **multi-role contract management**. Clean, professional, enterprise-level UI inspired by Stripe, Linear, and modern admin dashboards.
+A contract management dashboard for sales teams. Track clients and contracts, move contracts through approval, and see revenue at a glance, with role-based access for **Admins**, **Sales** and **Viewers**.
 
-## Overview
+## Features
 
-ContractFlow helps teams manage contracts with role-based access. **Admins**, **Sales**, and **Viewers** each get an experience tailored to their permissions—from full CRUD and approvals to read-only access.
+| Area              | What works                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Auth**          | Sign up, sign in, sign out, forgot / reset password. JWT in an httpOnly cookie; `/dashboard` is protected. |
+| **Clients**       | List with search, create, edit, delete, client detail page with its contracts.                             |
+| **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.           |
+| **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API).                      |
+| **Notifications** | Bell menu in the top bar reads the current user's notifications.                                           |
 
-### Target Users
+### Not finished yet
 
-| Role       | Description                                         |
-| ---------- | --------------------------------------------------- |
-| **Admin**  | Full access: manage contracts, users, and approvals |
-| **Sales**  | Create and edit contracts; submit for approval      |
-| **Viewer** | Read-only access to contracts and reports           |
+- **Dashboard** KPIs and charts, **Profile** and **Settings** still show sample data from `src/lib/mockData.ts`; their save buttons don't persist anything.
+- **Password reset emails** are not sent. In development the reset link is printed to the server log.
+- Nothing creates notifications yet, and they can't be marked as read.
+- No admin screen for managing users or roles.
 
-## Features & Pages
+## Brand
 
-- **Login** — Centered card with email/password; professional, minimal styling.
-- **Dashboard** — KPIs (Total Revenue, Active Contracts, Pending Approval, Monthly Growth), revenue chart, contract status breakdown, recent contracts table.
-- **Contracts** — Data table with client, value, status badges, dates, filters (status, date range), search, pagination, and create contract.
-- **Contract Details** — Header with title and status, metadata (client, value, created by, dates), activity timeline, and edit (for authorized roles only).
+ContractFlow uses one accent color on a neutral gray base. All colors are [Tailwind palette](https://tailwindcss.com/docs/colors) values, so a class like `bg-indigo-600` and a token like `bg-primary` produce the same color.
 
-### UI Components
+| Role                | Color      | Hex       | Use                                                |
+| ------------------- | ---------- | --------- | -------------------------------------------------- |
+| **Brand / primary** | indigo-600 | `#4f46e5` | Logo, primary buttons, links, active nav, switches |
+| Hover / pressed     | indigo-700 | `#4338ca` | Hover state of primary actions                     |
+| Tint                | indigo-50  | `#eef2ff` | Active nav background, selected rows               |
+| Text                | gray-900   | `#111827` | Headings and body text                             |
+| Secondary text      | gray-500   | `#6b7280` | Descriptions, metadata                             |
+| Borders             | gray-200   | `#e5e7eb` | Cards, inputs, dividers                            |
+| Page background     | gray-50    | `#f9fafb` | Behind cards                                       |
 
-- Status badges (approved, pending, rejected)
-- Modals for create/edit contract
-- Toast notifications
-- Loading skeletons and empty/error states
+**Contract status colors.** These are used by `StatusBadge` and the dashboard charts; don't use them for anything else.
 
-## Tech Stack
+| Status   | Color     | Hex       |
+| -------- | --------- | --------- |
+| Approved | green-500 | `#22c55e` |
+| Pending  | amber-500 | `#f59e0b` |
+| Rejected | red-500   | `#ef4444` |
+| Draft    | gray-500  | `#6b7280` |
 
-| Layer          | Technology                                                                    |
-| -------------- | ----------------------------------------------------------------------------- |
-| **Framework**  | [Next.js 16](https://nextjs.org) (App Router)                                 |
-| **UI**         | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com)      |
-| **Database**   | [PostgreSQL](https://www.postgresql.org) with [Prisma](https://www.prisma.io) |
-| **Auth**       | JWT (httpOnly cookies), [bcrypt](https://github.com/kelektiv/node.bcrypt.js)  |
-| **Validation** | [Zod](https://zod.dev)                                                        |
-| **Charts**     | [Recharts](https://recharts.org)                                              |
-| **Icons**      | [Lucide React](https://lucide.dev)                                            |
-| **Language**   | TypeScript                                                                    |
+Blue and purple appear only as decorative icon tiles (for example on KPI cards) and in role badges.
 
-## Design Guidelines
+**Logo.** An indigo rounded tile with a white document glyph, next to the word "ContractFlow" in semibold gray-900. Always render it with `<Logo />` from `src/components/Logo.tsx` (`size="sm"` for the sidebar, `size="lg"` for auth pages, `showName={false}` for the mark alone). The favicon is `src/app/icon.svg`.
 
-- **Palette:** Neutral grays and white base; one primary accent (blue/indigo).
-- **Spacing:** 8px system; rounded corners (8–12px).
-- **Typography:** Clean hierarchy; Inter-style fonts (Inter + Geist Mono in layout).
-- **Feel:** Subtle shadows, data-heavy but uncluttered, production-ready and scalable.
+**Type and shape.** Inter (400 / 500 / 600 / 700) for all text. Corners are 8–12px (`rounded-lg` for controls, `rounded-xl` for cards), shadows stay subtle (`shadow-sm`), and spacing follows a 4/8px scale.
 
-## Getting Started
+**Where it lives.** The design tokens are in `src/app/styles/theme.css`; change a brand color there, not in individual components. Charts read `--chart-1` (brand) to `--chart-5` (statuses).
+
+## Tech stack
+
+| Layer     | Technology                                                                                                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Framework | [Next.js 16](https://nextjs.org) (App Router, Turbopack), React 19, TypeScript                                                |
+| Styling   | [Tailwind CSS 4](https://tailwindcss.com), shadcn/ui components (Radix), Lucide icons                                         |
+| Data      | [PostgreSQL](https://www.postgresql.org) with [Prisma 7](https://www.prisma.io), [TanStack Query](https://tanstack.com/query) |
+| Auth      | JWT (httpOnly cookie), bcrypt                                                                                                 |
+| Charts    | [Recharts](https://recharts.org)                                                                                              |
+| Tooling   | ESLint, Prettier, [Vitest](https://vitest.dev) + React Testing Library                                                        |
+
+## Getting started
 
 ### Prerequisites
 
-- Node.js 18+
-- PostgreSQL database
+- **Node.js 22.12+** (Vitest 5 requires it; Next.js alone needs 20.9+)
+- A PostgreSQL database
 
-### 1. Install dependencies
+### 1. Install
 
 ```bash
 npm install
 ```
 
-### 2. Environment variables
+### 2. Environment
 
-Create a `.env` in the project root (or copy from `.env.example` if present):
+Create `.env` in the project root:
 
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE"
-JWT_SECRET="your-secure-random-secret"
+JWT_SECRET="a-long-random-string"
 ```
-
-Use a strong value for `JWT_SECRET` in production.
 
 ### 3. Database
 
-Generate the Prisma client and run migrations:
-
 ```bash
-npx prisma generate
 npx prisma migrate dev
-```
-
-Optional: seed users (if you have a seed script):
-
-```bash
 npm run prisma:seed
 ```
 
-### 4. Run the app
+The seed creates demo users and sample clients and contracts:
+
+| Email              | Password   | Role  |
+| ------------------ | ---------- | ----- |
+| `admin@test.com`   | `admin123` | Admin |
+| `michael@test.com` | `sales123` | Sales |
+| `david@test.com`   | `sales123` | Sales |
+
+These are for local development only.
+
+### 4. Run
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Use the login page to sign in; the dashboard is protected by auth.
+Open <http://localhost:3000> and sign in.
 
-## Project Structure
+## Scripts
+
+| Command                | What it does                            |
+| ---------------------- | --------------------------------------- |
+| `npm run dev`          | Dev server                              |
+| `npm run build`        | Production build                        |
+| `npm run start`        | Serve the production build              |
+| `npm run lint`         | ESLint                                  |
+| `npm run format`       | Format everything with Prettier         |
+| `npm run format:check` | Check formatting without changing files |
+| `npm test`             | Vitest in watch mode                    |
+| `npm run test:run`     | Run the tests once (for CI)             |
+| `npm run prisma:seed`  | Seed the database                       |
+
+## Testing
+
+Tests use Vitest with jsdom and React Testing Library. Put a `*.test.tsx` file next to the code it covers; see `src/app/reset-password/ResetPasswordForm.test.tsx` and `src/components/ClientModal.test.tsx` for examples. The `@/` import alias works in tests.
+
+## Project structure
 
 ```
 src/
 ├── app/
-│   ├── api/auth/        # Login, logout API routes
-│   ├── dashboard/       # Dashboard page (protected)
-│   ├── login/           # Login page
-│   ├── layout.tsx       # Root layout, fonts
-│   └── styles/          # Global CSS
+│   ├── api/                 # Route handlers: auth, clients, contracts, notifications
+│   ├── dashboard/           # Protected app: overview, clients, contracts, profile, settings
+│   ├── login/ signup/ forgot-password/ reset-password/
+│   ├── styles/theme.css     # Brand tokens
+│   ├── icon.svg             # Favicon
+│   └── layout.tsx           # Root layout, fonts, metadata
+├── components/
+│   ├── Logo.tsx             # Brand mark
+│   ├── layout/              # Sidebar, top nav, main layout
+│   ├── pages/               # Page bodies used by app/dashboard/*
+│   └── ui/                  # shadcn/ui primitives
 ├── lib/
-│   ├── getCurrentUser.ts  # JWT → user for protected routes
-│   ├── jwt.ts             # Sign/verify tokens
-│   ├── prisma.ts          # Prisma client singleton
-│   └── validations/       # Zod schemas (e.g. auth)
-└── proxy.ts
+│   ├── queries/             # TanStack Query hooks and fetchers
+│   ├── jwt.ts, getCurrentUser.ts, requireAuth.ts
+│   └── prisma.ts
+└── proxy.ts                 # Redirects signed-out users away from /dashboard
 prisma/
-├── schema.prisma   # User, Role enum (ADMIN | SALES | VIEWER)
-└── seed.ts         # Optional seed script
+├── schema.prisma            # User, Client, Contract, activity, preferences, reset tokens, notifications
+├── migrations/
+└── seed.ts
 ```
-
-## Scripts
-
-| Command               | Description                   |
-| --------------------- | ----------------------------- |
-| `npm run dev`         | Start dev server              |
-| `npm run build`       | Production build              |
-| `npm run start`       | Start production server       |
-| `npm run lint`        | Run ESLint                    |
-| `npm run prisma:seed` | Seed database (if configured) |
-
-## Learn More
-
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Prisma Documentation](https://www.prisma.io/docs)
-- [Tailwind CSS](https://tailwindcss.com/docs)

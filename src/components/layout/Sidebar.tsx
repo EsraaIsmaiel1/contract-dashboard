@@ -10,6 +10,7 @@ import {
   Users,
   Settings,
 } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -34,19 +35,7 @@ export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
     >
       <div className="flex flex-col h-full">
         <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
-          {!isCollapsed && (
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-semibold text-gray-900">ContractFlow</span>
-            </div>
-          )}
-          {isCollapsed && (
-            <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center mx-auto">
-              <FileText className="w-5 h-5 text-white" />
-            </div>
-          )}
+          <Logo showName={!isCollapsed} className={isCollapsed ? 'mx-auto' : ''} />
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-1">

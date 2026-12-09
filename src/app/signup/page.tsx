@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Eye, EyeOff, FileText, AlertCircle } from 'lucide-react';
+import { Logo } from '@/components/Logo';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -58,10 +59,7 @@ export default function SignupPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-xl mb-4">
-            <FileText className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-900 mb-1">Create your account</h1>
+          <Logo size="lg" className="mb-4" />
           <p className="text-gray-500 text-sm">
             Already have an account?{' '}
             <Link href="/login" className="text-indigo-600 hover:text-indigo-700 font-medium">
@@ -70,7 +68,8 @@ export default function SignupPage() {
           </p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+          <h1 className="text-xl font-semibold text-gray-900 mb-6">Create your account</h1>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { FileText, Mail, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Logo } from '@/components/Logo';
+import { Mail, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -44,14 +45,11 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-xl mb-4">
-            <FileText className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-semibold text-gray-900">ContractFlow</h1>
+          <Logo size="lg" />
         </div>
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          <h2 className="text-3xl font-semibold text-gray-900 mb-2">Reset your password</h2>
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Reset your password</h1>
           <p className="text-gray-500 text-sm mb-6">
             Enter the email address linked to your account and we&apos;ll send you a reset link.
           </p>

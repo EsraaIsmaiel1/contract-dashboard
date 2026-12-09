@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, FileText, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
+import { Logo } from '@/components/Logo';
 import { useLoginMutation } from '@/lib/queries/auth';
 
 export default function LoginPage() {
@@ -34,11 +35,8 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Logo & Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-xl mb-4">
-            <FileText className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-900 mb-1">ContractFlow</h1>
-          <p className="text-gray-500">
+          <Logo size="lg" className="mb-4" />
+          <p className="text-gray-500 text-sm">
             Don&apos;t have an account?{' '}
             <Link href="/signup" className="text-indigo-600 hover:text-indigo-700 font-medium">
               Sign up free
@@ -48,7 +46,7 @@ export default function LoginPage() {
 
         {/* Login Card */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-6">Sign in to your account</h2>
+          <h1 className="text-xl font-semibold text-gray-900 mb-6">Sign in to your account</h1>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
@@ -120,12 +118,6 @@ export default function LoginPage() {
               {loginMutation.isPending ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          <div className="mt-6 pt-5 border-t border-gray-100">
-            <p className="text-center text-xs text-gray-400">
-              Demo: enter any email and password to sign in
-            </p>
-          </div>
         </div>
 
         {/* Footer */}
