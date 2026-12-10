@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from './query-keys';
 
 export type Notification = {
@@ -21,5 +21,16 @@ export function useNotifications() {
   return useQuery({
     queryKey: queryKeys.notifications.list(),
     queryFn: fetchNotifications,
+  });
+}
+
+export function useMarkNotificationsRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/notifications', { method: 'PATCH' });
+      if (!res.ok) throw new Error('Failed to mark notifications as read');
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.notifications.all }),
   });
 }

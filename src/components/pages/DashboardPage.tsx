@@ -20,6 +20,7 @@ import { SkeletonLoader } from '@/components/SkeletonLoader';
 import { EmptyState } from '@/components/EmptyState';
 import { useDashboardSummary } from '@/lib/queries/dashboard';
 import { useContracts } from '@/lib/queries/contracts';
+import { useFormatDate } from '@/lib/queries/profile';
 
 const STATUS_ROWS = [
   { key: 'approved', name: 'Approved', fill: 'var(--chart-2)' },
@@ -48,13 +49,7 @@ export function DashboardPage() {
     }).format(value);
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  };
+  const formatDate = useFormatDate();
 
   const currentDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',

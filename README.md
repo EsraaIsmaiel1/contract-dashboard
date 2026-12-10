@@ -10,19 +10,19 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 | **Auth**          | Sign up, sign in, sign out, forgot / reset password. JWT in an httpOnly cookie; `/dashboard` is protected.                                                                                                                                      |
 | **Clients**       | List with search, create, edit, delete, client detail page with its contracts.                                                                                                                                                                  |
 | **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.                                                                                                                                                |
-| **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API).                                                                                                                                                           |
-| **Notifications** | Bell menu in the top bar reads the current user's notifications.                                                                                                                                                                                |
+| **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API). Admins change other users' roles on the **Users** page.                                                                                                   |
+| **Notifications** | Bell menu in the top bar; you're notified when someone else changes the status of your contract. Closing the menu marks them read.                                                                                                              |
 | **Profile**       | Edit name, email, phone, location and bio; your contract stats, achievements and recent activity.                                                                                                                                               |
 | **Settings**      | Account details and timezone, notification preferences, password change, appearance preferences, all saved per user.                                                                                                                            |
 
 ### Not finished yet
 
-- Notification and appearance preferences are saved but nothing reads them yet: no emails are sent, and there is no dark mode, translation, or currency/date formatting by preference.
+- Only the **date format** and **contract updates** preferences are used. No emails or push notifications are sent, and there is no dark mode, translation, or timezone handling. Currency is not applied because contract values are stored without a currency.
 - Changing your password doesn't sign out other sessions (sessions are stateless JWTs).
 - No two-factor authentication or avatar upload.
 - **Password reset emails** are not sent. In development the reset link is printed to the server log.
-- Nothing creates notifications yet, and they can't be marked as read.
-- No admin screen for managing users or roles.
+- Notifications are only created when someone changes the status of a contract you created.
+- The clients list loads every client at once (no server-side paging).
 
 ## Brand
 

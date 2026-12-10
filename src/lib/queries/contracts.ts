@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  keepPreviousData,
   useQuery,
   useMutation,
   useQueryClient,
@@ -122,6 +123,8 @@ export function useContracts(filters?: ContractFilters) {
   return useQuery({
     queryKey: queryKeys.contracts.list(filters as Record<string, string>),
     queryFn: () => fetchContracts(filters),
+    // Keep the table on screen while the next page or search loads.
+    placeholderData: keepPreviousData,
   });
 }
 

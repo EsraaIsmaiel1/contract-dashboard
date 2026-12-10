@@ -9,8 +9,10 @@ import {
   ChevronRight,
   Users,
   Settings,
+  ShieldCheck,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
+import { useCurrentUser } from '@/lib/queries/auth';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -24,8 +26,12 @@ const navigation = [
   { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
+const adminNavigation = [{ name: 'Users', href: '/dashboard/users', icon: ShieldCheck }];
+
 export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname();
+  const { data: user } = useCurrentUser();
+  const items = user?.role === 'ADMIN' ? [...navigation, ...adminNavigation] : navigation;
 
   return (
     <aside
@@ -39,7 +45,7 @@ export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
         </div>
 
         <nav className="flex-1 px-4 py-6 space-y-1">
-          {navigation.map((item) => {
+          {items.map((item) => {
             const isActive =
               item.href === '/dashboard'
                 ? pathname === '/dashboard'

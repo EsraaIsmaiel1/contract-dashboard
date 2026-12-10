@@ -21,11 +21,13 @@ import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/EmptyState';
 import { ClientModal, type ClientFormData } from '@/components/ClientModal';
 import { toast } from 'sonner';
+import { useFormatDate } from '@/lib/queries/profile';
 import { useState } from 'react';
 import { useClient, useUpdateClient } from '@/lib/queries/clients';
 
 export function ClientDetailsPage() {
   const params = useParams();
+  const formatDate = useFormatDate();
   const id = params.id as string;
   const router = useRouter();
   const [showEditModal, setShowEditModal] = useState(false);
@@ -64,13 +66,6 @@ export function ClientDetailsPage() {
       currency: 'USD',
       minimumFractionDigits: 0,
     }).format(value);
-
-  const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
 
   const handleEditSubmit = (data: ClientFormData) => {
     updateMutation.mutate({ id: client.id, data });

@@ -7,11 +7,13 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { ContractModal, type ContractFormData } from '@/components/ContractModal';
 import { toast } from 'sonner';
+import { useFormatDate } from '@/lib/queries/profile';
 import { useContract, useUpdateContract } from '@/lib/queries/contracts';
 import { useCurrentUser } from '@/lib/queries/auth';
 
 export function ContractDetailsPage() {
   const params = useParams();
+  const formatDate = useFormatDate();
   const id = params.id as string;
   const router = useRouter();
   const [showEditModal, setShowEditModal] = useState(false);
@@ -52,13 +54,6 @@ export function ContractDetailsPage() {
       currency: 'USD',
       minimumFractionDigits: 0,
     }).format(value);
-
-  const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-    });
 
   const formatTimeAgo = (timestamp: string) => {
     const date = new Date(timestamp);

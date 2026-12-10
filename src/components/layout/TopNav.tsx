@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, Bell, ChevronDown, User, Settings, LogOut } from 'lucide-react';
 import { useCurrentUser, useLogoutMutation } from '@/lib/queries/auth';
-import { useNotifications } from '@/lib/queries/notifications';
+import { useMarkNotificationsRead, useNotifications } from '@/lib/queries/notifications';
 import { cn } from '@/components/ui/utils';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -24,7 +24,14 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
     onSuccess: () => router.push('/login'),
   });
 
+  const markRead = useMarkNotificationsRead();
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  // Mark as read on close, so unread items stay highlighted while the panel is open.
+  const closeNotifications = () => {
+    setShowNotifications(false);
+    if (unreadCount > 0) markRead.mutate();
+  };
 
   const avatar = user?.name
     ? user.name
@@ -66,7 +73,7 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
         <div className="relative">
           <button
             type="button"
-            onClick={() => setShowNotifications(!showNotifications)}
+            onClick={() => (showNotifications ? closeNotifications() : setShowNotifications(true))}
             className="relative p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
           >
             <Bell className="w-5 h-5" />
@@ -77,11 +84,7 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
 
           {showNotifications && (
             <>
-              <div
-                className="fixed inset-0 z-10"
-                onClick={() => setShowNotifications(false)}
-                aria-hidden
-              />
+              <div className="fixed inset-0 z-10" onClick={closeNotifications} aria-hidden />
               <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20">
                 <div className="px-4 py-2 border-b border-gray-200">
                   <h3 className="font-semibold text-gray-900">Notifications</h3>

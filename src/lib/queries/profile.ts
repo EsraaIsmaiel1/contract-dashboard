@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from './query-keys';
 import type { PreferencesUpdate, ProfileUpdate } from '@/lib/validations/profile';
+import { formatDate } from '@/lib/formatDate';
 
 export type Profile = {
   id: string;
@@ -82,4 +83,10 @@ export function useChangePassword() {
         body: JSON.stringify(data),
       }),
   });
+}
+
+/** Date formatter that follows the current user's dateFormat preference. */
+export function useFormatDate() {
+  const { data } = usePreferences();
+  return (value: string | Date) => formatDate(value, data?.dateFormat);
 }

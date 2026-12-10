@@ -108,6 +108,22 @@ export async function PATCH(req: Request, { params }: Params) {
     },
   });
 
+  // Tell the contract's owner when someone else changes its status, unless they opted out.
+  if (statusChanged && existing.createdById !== user.id) {
+    const pref = await prisma.userPreference.findUnique({
+      where: { userId: existing.createdById },
+      select: { contractUpdates: true },
+    });
+    if (pref?.contractUpdates ?? true) {
+      await prisma.notification.create({
+        data: {
+          userId: existing.createdById,
+          text: `${user.name} changed the ${contract.client.name} contract to ${contract.status.toLowerCase()}`,
+        },
+      });
+    }
+  }
+
   return NextResponse.json({
     id: contract.id,
     clientName: contract.client.name,

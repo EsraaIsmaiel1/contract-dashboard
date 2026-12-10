@@ -23,6 +23,7 @@ export const queryKeys = {
     all: ['users'] as const,
     me: () => [...queryKeys.users.all, 'me'] as const,
     preferences: () => [...queryKeys.users.all, 'preferences'] as const,
+    list: () => [...queryKeys.users.all, 'list'] as const,
   },
   notifications: {
     all: ['notifications'] as const,

@@ -11,8 +11,12 @@ export async function GET(req: NextRequest) {
   const search = url.searchParams.get('search') ?? '';
   const status = url.searchParams.get('status');
   const clientId = url.searchParams.get('clientId');
-  const page = parseInt(url.searchParams.get('page') ?? '1', 10);
-  const pageSize = parseInt(url.searchParams.get('pageSize') ?? '50', 10);
+  // Clamp so a bad query string can't produce NaN or a huge page.
+  const page = Math.max(1, parseInt(url.searchParams.get('page') ?? '1', 10) || 1);
+  const pageSize = Math.min(
+    100,
+    Math.max(1, parseInt(url.searchParams.get('pageSize') ?? '50', 10) || 50),
+  );
 
   const where: Prisma.ContractWhereInput = {};
 

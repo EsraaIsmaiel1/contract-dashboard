@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Filter, Eye, Edit, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { StatusBadge } from '@/components/StatusBadge';
 import { ContractModal, type ContractFormData } from '@/components/ContractModal';
 import { EmptyState } from '@/components/EmptyState';
 import { toast } from 'sonner';
+import { useFormatDate } from '@/lib/queries/profile';
 import {
   useContracts,
   useCreateContract,
@@ -25,8 +26,18 @@ export function ContractsPage() {
   const [editingContract, setEditingContract] = useState<ContractListItem | null>(null);
   const itemsPerPage = 6;
 
-  const { data: contractsResponse, isLoading } = useContracts();
-  const contractsList = contractsResponse?.data ?? [];
+  const deferredSearch = useDeferredValue(searchQuery.trim());
+  const { data: contractsResponse, isLoading } = useContracts({
+    search: deferredSearch || undefined,
+    status: statusFilter === 'all' ? undefined : statusFilter,
+    page: currentPage,
+    pageSize: itemsPerPage,
+  });
+  const paginatedContracts = contractsResponse?.data ?? [];
+  const totalContracts = contractsResponse?.total ?? 0;
+  const totalPages = Math.ceil(totalContracts / itemsPerPage);
+  // Deleting the last row of the last page leaves us past the end.
+  if (totalPages > 0 && currentPage > totalPages) setCurrentPage(totalPages);
 
   const createMutation = useCreateContract({
     onSuccess: () => toast.success('Contract created successfully'),
@@ -45,27 +56,7 @@ export function ContractsPage() {
       minimumFractionDigits: 0,
     }).format(value);
 
-  const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-
-  const filteredContracts = contractsList.filter((contract) => {
-    const matchesSearch =
-      contract.clientName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      contract.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || contract.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
-
-  const totalPages = Math.ceil(filteredContracts.length / itemsPerPage);
-  const paginatedContracts = filteredContracts.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage,
-  );
-
+  const formatDate = useFormatDate();
   const handleCreateContract = (data: ContractFormData) => {
     createMutation.mutate({
       clientId: data.clientId,
@@ -134,7 +125,10 @@ export function ContractsPage() {
               type="text"
               placeholder="Search by client name or description..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             />
           </div>
@@ -143,7 +137,10 @@ export function ContractsPage() {
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as ContractStatus | 'all')}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as ContractStatus | 'all');
+                setCurrentPage(1);
+              }}
               className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent appearance-none bg-white"
             >
               <option value="all">All Status</option>
@@ -156,7 +153,7 @@ export function ContractsPage() {
         </div>
 
         <div className="mt-4 text-sm text-gray-600">
-          Showing {paginatedContracts.length} of {filteredContracts.length} contracts
+          Showing {paginatedContracts.length} of {totalContracts} contracts
         </div>
       </div>
 
@@ -171,6 +168,7 @@ export function ContractsPage() {
               onClick: () => {
                 setSearchQuery('');
                 setStatusFilter('all');
+                setCurrentPage(1);
               },
             }}
           />
