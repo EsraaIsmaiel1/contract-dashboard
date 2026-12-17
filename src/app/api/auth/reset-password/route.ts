@@ -32,7 +32,13 @@ export async function POST(req: Request) {
   await prisma.$transaction([
     prisma.user.update({
       where: { id: resetToken.userId },
-      data: { password: hashedPassword },
+      // Sign out every session and lift any login lockout: the user proved they own the email.
+      data: {
+        password: hashedPassword,
+        tokenVersion: { increment: 1 },
+        failedLogins: 0,
+        lockedUntil: null,
+      },
     }),
     prisma.passwordResetToken.update({
       where: { id: resetToken.id },

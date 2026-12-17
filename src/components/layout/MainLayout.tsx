@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useCurrentUser } from '@/lib/queries/auth';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
 
@@ -10,6 +12,13 @@ type MainLayoutProps = {
 
 export function MainLayout({ children }: MainLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const router = useRouter();
+  const { data: user, isSuccess } = useCurrentUser();
+
+  // The proxy only checks the token's signature; a session signed out elsewhere comes back as null here.
+  useEffect(() => {
+    if (isSuccess && user === null) router.replace('/login');
+  }, [isSuccess, user, router]);
 
   return (
     <div className="min-h-screen bg-gray-50">

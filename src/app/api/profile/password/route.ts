@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import * as bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
 import { requireAuth } from '@/lib/requireAuth';
+import { setSessionCookie } from '@/lib/jwt';
 import { passwordChangeSchema } from '@/lib/validations/profile';
 
 export async function POST(req: Request) {
@@ -21,9 +22,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: 'Current password is incorrect' }, { status: 400 });
   }
 
-  await prisma.user.update({
+  // Bumping tokenVersion signs out every other session; this one gets a fresh token.
+  const updated = await prisma.user.update({
     where: { id: user.id },
-    data: { password: await bcrypt.hash(parsed.data.newPassword, 10) },
+    data: {
+      password: await bcrypt.hash(parsed.data.newPassword, 10),
+      tokenVersion: { increment: 1 },
+    },
   });
-  return NextResponse.json({ message: 'Password updated' });
+  const response = NextResponse.json({ message: 'Password updated' });
+  setSessionCookie(response, updated);
+  return response;
 }

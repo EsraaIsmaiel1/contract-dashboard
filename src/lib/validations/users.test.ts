@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { roleChangeError, roleUpdateSchema } from './users';
+import { roleChangeError, roleForNewUser, roleUpdateSchema } from './users';
 
 describe('roleUpdateSchema', () => {
   it('accepts a known role', () => {
@@ -17,5 +17,15 @@ describe('roleChangeError', () => {
   });
   it('allows changing someone else', () => {
     expect(roleChangeError('a', 'b')).toBeNull();
+  });
+});
+
+describe('roleForNewUser', () => {
+  it('makes the first account an admin', () => {
+    expect(roleForNewUser(0)).toBe('ADMIN');
+  });
+  it('makes later sign-ups read-only viewers', () => {
+    expect(roleForNewUser(1)).toBe('VIEWER');
+    expect(roleForNewUser(42)).toBe('VIEWER');
   });
 });

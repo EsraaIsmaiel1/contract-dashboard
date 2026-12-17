@@ -7,10 +7,10 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 | Area              | What works                                                                                                                                                                                                                                      |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Dashboard**     | Total revenue, active and pending contracts, this month's revenue and growth, 6-month revenue chart, status breakdown and recent contracts, all from the database. Revenue is the value of approved contracts, counted in the month they start. |
-| **Auth**          | Sign up, sign in, sign out, forgot / reset password. JWT in an httpOnly cookie; `/dashboard` is protected.                                                                                                                                      |
+| **Auth**          | Sign up, sign in, sign out, forgot / reset password. JWT in an httpOnly cookie; `/dashboard` is protected. Changing or resetting your password signs out your other sessions. After 5 wrong passwords an account is locked for 15 minutes.      |
 | **Clients**       | Paged list with server-side search and filters, create, edit, delete, client detail page with its contracts.                                                                                                                                    |
 | **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.                                                                                                                                                |
-| **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API). Admins change other users' roles on the **Users** page.                                                                                                   |
+| **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API). New sign-ups start as `VIEWER` (the very first account becomes `ADMIN`); admins change roles on the **Users** page.                                       |
 | **Notifications** | Bell menu in the top bar; you're notified when someone else changes the status of your contract. Closing the menu marks them read.                                                                                                              |
 | **Profile**       | Edit name, email, phone, location and bio; your contract stats, achievements and recent activity.                                                                                                                                               |
 | **Settings**      | Account details and timezone, notification preferences, password change, appearance preferences, all saved per user.                                                                                                                            |
@@ -18,9 +18,8 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 ### Not finished yet
 
 - Only the **date format** and **contract updates** preferences are used. No emails or push notifications are sent, and there is no dark mode, translation, or timezone handling. Currency is not applied because contract values are stored without a currency.
-- Changing your password doesn't sign out other sessions (sessions are stateless JWTs).
 - No two-factor authentication or avatar upload.
-- **Password reset emails** are not sent. In development the reset link is printed to the server log.
+- **Password reset emails** are not sent, so in production users can't reset a forgotten password yet. In development the reset link is printed to the server log; in production it is never logged.
 - Notifications are only created when someone changes the status of a contract you created.
 
 ## Brand
@@ -111,6 +110,15 @@ npm run dev
 ```
 
 Open <http://localhost:3000> and sign in.
+
+## Deploying
+
+1. Create a hosted PostgreSQL database and set `DATABASE_URL` in the host's environment variables.
+2. Set `JWT_SECRET` to a new long random string (not the one in your local `.env`). Sign-in fails with `JWT_SECRET is not set` if it's missing.
+3. Run the migrations against that database: `npx prisma migrate deploy`.
+4. Don't run the seed in production: its demo accounts have public passwords. Sign up instead; the first account on an empty database becomes the admin.
+
+`npm install` runs `prisma generate` (the `postinstall` script), so the build always has a current Prisma client.
 
 ## Scripts
 

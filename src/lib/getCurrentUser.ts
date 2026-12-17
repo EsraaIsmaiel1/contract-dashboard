@@ -9,9 +9,11 @@ export async function getCurrentUser() {
   try {
     const decoded = verifyToken(token);
 
-    return await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
     });
+    // A password change or reset bumps tokenVersion, which signs out every older token.
+    return user && user.tokenVersion === decoded.tokenVersion ? user : null;
   } catch {
     return null;
   }

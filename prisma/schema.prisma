@@ -25,21 +25,25 @@ enum ClientStatus {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(SALES)
-  phone     String?
-  location  String?
-  bio       String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  password     String
+  role         Role      @default(SALES)
+  phone        String?
+  location     String?
+  bio          String?
+  // Bumped to sign out every existing session (password change or reset).
+  tokenVersion Int       @default(0)
+  failedLogins Int       @default(0)
+  lockedUntil  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  contracts  Contract[]
-  activities ContractActivity[]
-  preference UserPreference?
-  resetTokens PasswordResetToken[]
+  contracts     Contract[]
+  activities    ContractActivity[]
+  preference    UserPreference?
+  resetTokens   PasswordResetToken[]
   notifications Notification[]
 }
 
@@ -69,11 +73,11 @@ model Contract {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 
-  clientId    String
-  client      Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
 
   createdById String
-  createdBy   User @relation(fields: [createdById], references: [id])
+  createdBy   User   @relation(fields: [createdById], references: [id])
 
   activities ContractActivity[]
 }
@@ -88,7 +92,7 @@ model ContractActivity {
   contract   Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
 
   userId String
-  user   User @relation(fields: [userId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
 }
 
 model UserPreference {
@@ -115,7 +119,7 @@ model PasswordResetToken {
   createdAt DateTime @default(now())
 
   userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Notification {
@@ -125,5 +129,5 @@ model Notification {
   createdAt DateTime @default(now())
 
   userId String
-  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

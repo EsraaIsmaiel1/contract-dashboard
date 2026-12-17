@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import * as bcrypt from 'bcrypt';
-import { signToken } from '@/lib/jwt';
+import { setSessionCookie } from '@/lib/jwt';
+import { roleForNewUser } from '@/lib/validations/users';
 
 export async function POST(req: Request) {
   const body = await req.json();
@@ -40,23 +41,16 @@ export async function POST(req: Request) {
       name,
       email,
       password: hashedPassword,
+      role: roleForNewUser(await prisma.user.count()),
       preference: { create: {} },
     },
   });
-
-  const token = signToken({ userId: user.id, role: user.role });
 
   const response = NextResponse.json(
     { id: user.id, name: user.name, email: user.email, role: user.role },
     { status: 201 },
   );
 
-  response.cookies.set('token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    path: '/',
-  });
-
+  setSessionCookie(response, user);
   return response;
 }
