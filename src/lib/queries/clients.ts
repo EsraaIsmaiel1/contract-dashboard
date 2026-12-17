@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  keepPreviousData,
   useQuery,
   useMutation,
   useQueryClient,
@@ -51,15 +52,36 @@ type ClientFilters = {
   search?: string;
   status?: string;
   industry?: string;
+  page?: number;
+  pageSize?: number;
 };
 
-async function fetchClients(filters: ClientFilters = {}): Promise<ClientListItem[]> {
+type ClientsResponse = {
+  data: ClientListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  stats: { totalClients: number; activeClients: number; totalValue: number };
+  industries: string[];
+};
+
+export type ClientOption = { id: string; name: string };
+
+async function fetchClients(filters: ClientFilters = {}): Promise<ClientsResponse> {
   const params = new URLSearchParams();
   if (filters.search) params.set('search', filters.search);
   if (filters.status) params.set('status', filters.status);
   if (filters.industry) params.set('industry', filters.industry);
+  if (filters.page) params.set('page', String(filters.page));
+  if (filters.pageSize) params.set('pageSize', String(filters.pageSize));
 
   const res = await fetch(`/api/clients?${params.toString()}`);
+  if (!res.ok) throw new Error('Failed to fetch clients');
+  return res.json();
+}
+
+async function fetchClientOptions(): Promise<ClientOption[]> {
+  const res = await fetch('/api/clients?view=options');
   if (!res.ok) throw new Error('Failed to fetch clients');
   return res.json();
 }
@@ -116,6 +138,15 @@ export function useClients(filters?: ClientFilters) {
   return useQuery({
     queryKey: queryKeys.clients.list(filters as Record<string, string>),
     queryFn: () => fetchClients(filters),
+    // Keep the cards on screen while the next page or search loads.
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useClientOptions() {
+  return useQuery({
+    queryKey: queryKeys.clients.options(),
+    queryFn: fetchClientOptions,
   });
 }
 

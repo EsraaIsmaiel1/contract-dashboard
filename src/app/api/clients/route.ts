@@ -2,12 +2,24 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
 import { Prisma } from '@prisma/client';
+import { parsePaging } from '@/lib/paging';
 
 export async function GET(req: NextRequest) {
   const [user, errorRes] = await requireAuth();
   if (errorRes) return errorRes;
 
   const url = req.nextUrl;
+
+  // The contract form's client dropdown needs every client, but only id and name.
+  if (url.searchParams.get('view') === 'options') {
+    const options = await prisma.client.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+    return NextResponse.json(options);
+  }
+
+  const { page, pageSize, skip, take } = parsePaging(url.searchParams);
   const search = url.searchParams.get('search') ?? '';
   const status = url.searchParams.get('status');
   const industry = url.searchParams.get('industry');
@@ -29,17 +41,31 @@ export async function GET(req: NextRequest) {
     where.industry = industry;
   }
 
-  const clients = await prisma.client.findMany({
-    where,
-    orderBy: { createdAt: 'desc' },
-    include: {
-      contracts: {
-        select: { value: true, status: true },
+  // Stats and industries cover all clients, not just the filtered page.
+  const [clients, total, totalClients, activeClients, valueSum, industryRows] = await Promise.all([
+    prisma.client.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take,
+      include: {
+        contracts: {
+          select: { value: true, status: true },
+        },
       },
-    },
-  });
+    }),
+    prisma.client.count({ where }),
+    prisma.client.count(),
+    prisma.client.count({ where: { status: 'ACTIVE' } }),
+    prisma.contract.aggregate({ _sum: { value: true } }),
+    prisma.client.findMany({
+      distinct: ['industry'],
+      select: { industry: true },
+      orderBy: { industry: 'asc' },
+    }),
+  ]);
 
-  const result = clients.map((c) => ({
+  const data = clients.map((c) => ({
     id: c.id,
     name: c.name,
     contactName: c.contactName,
@@ -55,7 +81,18 @@ export async function GET(req: NextRequest) {
   }));
 
   void user;
-  return NextResponse.json(result);
+  return NextResponse.json({
+    data,
+    total,
+    page,
+    pageSize,
+    stats: {
+      totalClients,
+      activeClients,
+      totalValue: valueSum._sum.value ?? 0,
+    },
+    industries: industryRows.map((r) => r.industry),
+  });
 }
 
 export async function POST(req: Request) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Search,
@@ -16,6 +16,8 @@ import {
   Pencil,
   Trash2,
   AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,12 +51,26 @@ export function ClientsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [industryFilter, setIndustryFilter] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 9;
 
   const [showModal, setShowModal] = useState(false);
   const [editingClient, setEditingClient] = useState<ClientListItem | null>(null);
   const [deletingClient, setDeletingClient] = useState<ClientListItem | null>(null);
 
-  const { data: clientsList = [], isLoading } = useClients();
+  const deferredSearch = useDeferredValue(searchQuery.trim());
+  const { data: clientsResponse, isLoading } = useClients({
+    search: deferredSearch || undefined,
+    status: statusFilter === 'all' ? undefined : statusFilter,
+    industry: industryFilter === 'all' ? undefined : industryFilter,
+    page: currentPage,
+    pageSize: itemsPerPage,
+  });
+  const pageClients = clientsResponse?.data ?? [];
+  const matchingClients = clientsResponse?.total ?? 0;
+  const totalPages = Math.ceil(matchingClients / itemsPerPage);
+  // Deleting the last card of the last page leaves us past the end.
+  if (totalPages > 0 && currentPage > totalPages) setCurrentPage(totalPages);
 
   const createMutation = useCreateClient({
     onSuccess: () => toast.success('Client added successfully'),
@@ -73,16 +89,7 @@ export function ClientsPage() {
     },
   });
 
-  const industries = Array.from(new Set(clientsList.map((c) => c.industry)));
-
-  const filteredClients = clientsList.filter((client) => {
-    const matchesSearch =
-      client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.contactName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || client.status === statusFilter;
-    const matchesIndustry = industryFilter === 'all' || client.industry === industryFilter;
-    return matchesSearch && matchesStatus && matchesIndustry;
-  });
+  const industries = clientsResponse?.industries ?? [];
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat('en-US', {
@@ -122,9 +129,7 @@ export function ClientsPage() {
     website: c.website || '',
   });
 
-  const totalClients = clientsList.length;
-  const activeClients = clientsList.filter((c) => c.status === 'active').length;
-  const totalValue = clientsList.reduce((sum, c) => sum + c.totalContractValue, 0);
+  const { totalClients = 0, activeClients = 0, totalValue = 0 } = clientsResponse?.stats ?? {};
 
   if (isLoading) {
     return (
@@ -193,11 +198,20 @@ export function ClientsPage() {
               type="text"
               placeholder="Search clients..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               className="pl-10"
             />
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select
+            value={statusFilter}
+            onValueChange={(v) => {
+              setStatusFilter(v);
+              setCurrentPage(1);
+            }}
+          >
             <SelectTrigger className="w-full md:w-48">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
@@ -207,7 +221,13 @@ export function ClientsPage() {
               <SelectItem value="inactive">Inactive</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={industryFilter} onValueChange={setIndustryFilter}>
+          <Select
+            value={industryFilter}
+            onValueChange={(v) => {
+              setIndustryFilter(v);
+              setCurrentPage(1);
+            }}
+          >
             <SelectTrigger className="w-full md:w-48">
               <SelectValue placeholder="Filter by industry" />
             </SelectTrigger>
@@ -222,11 +242,11 @@ export function ClientsPage() {
           </Select>
         </div>
         <div className="mt-3 text-sm text-gray-500">
-          Showing {filteredClients.length} of {clientsList.length} clients
+          Showing {pageClients.length} of {matchingClients} clients
         </div>
       </div>
 
-      {filteredClients.length === 0 ? (
+      {pageClients.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
           <UsersIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h3 className="font-semibold text-gray-900 mb-2">No clients found</h3>
@@ -237,6 +257,7 @@ export function ClientsPage() {
               setSearchQuery('');
               setStatusFilter('all');
               setIndustryFilter('all');
+              setCurrentPage(1);
             }}
           >
             Clear filters
@@ -244,7 +265,7 @@ export function ClientsPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredClients.map((client) => (
+          {pageClients.map((client) => (
             <div
               key={client.id}
               className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow group"
@@ -351,6 +372,32 @@ export function ClientsPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between">
+          <div className="text-sm text-gray-600">
+            Page {currentPage} of {totalPages}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
+              className="p-2 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+              disabled={currentPage === totalPages}
+              aria-label="Next page"
+              className="p-2 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       )}
 

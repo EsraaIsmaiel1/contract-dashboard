@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
 import { Prisma } from '@prisma/client';
+import { parsePaging } from '@/lib/paging';
 
 export async function GET(req: NextRequest) {
   const [user, errorRes] = await requireAuth();
@@ -11,12 +12,7 @@ export async function GET(req: NextRequest) {
   const search = url.searchParams.get('search') ?? '';
   const status = url.searchParams.get('status');
   const clientId = url.searchParams.get('clientId');
-  // Clamp so a bad query string can't produce NaN or a huge page.
-  const page = Math.max(1, parseInt(url.searchParams.get('page') ?? '1', 10) || 1);
-  const pageSize = Math.min(
-    100,
-    Math.max(1, parseInt(url.searchParams.get('pageSize') ?? '50', 10) || 50),
-  );
+  const { page, pageSize, skip, take } = parsePaging(url.searchParams);
 
   const where: Prisma.ContractWhereInput = {};
 
@@ -39,8 +35,8 @@ export async function GET(req: NextRequest) {
     prisma.contract.findMany({
       where,
       orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
+      skip,
+      take,
       include: {
         client: { select: { name: true } },
         createdBy: { select: { name: true } },

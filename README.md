@@ -8,7 +8,7 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Dashboard**     | Total revenue, active and pending contracts, this month's revenue and growth, 6-month revenue chart, status breakdown and recent contracts, all from the database. Revenue is the value of approved contracts, counted in the month they start. |
 | **Auth**          | Sign up, sign in, sign out, forgot / reset password. JWT in an httpOnly cookie; `/dashboard` is protected.                                                                                                                                      |
-| **Clients**       | List with search, create, edit, delete, client detail page with its contracts.                                                                                                                                                                  |
+| **Clients**       | Paged list with server-side search and filters, create, edit, delete, client detail page with its contracts.                                                                                                                                    |
 | **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.                                                                                                                                                |
 | **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit (enforced in the API). Admins change other users' roles on the **Users** page.                                                                                                   |
 | **Notifications** | Bell menu in the top bar; you're notified when someone else changes the status of your contract. Closing the menu marks them read.                                                                                                              |
@@ -22,7 +22,6 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 - No two-factor authentication or avatar upload.
 - **Password reset emails** are not sent. In development the reset link is printed to the server log.
 - Notifications are only created when someone changes the status of a contract you created.
-- The clients list loads every client at once (no server-side paging).
 
 ## Brand
 

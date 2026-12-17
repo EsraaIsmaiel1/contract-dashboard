@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { useClients } from '@/lib/queries/clients';
+import { useClientOptions } from '@/lib/queries/clients';
 
 export type ContractStatus = 'approved' | 'pending' | 'rejected' | 'draft';
 
@@ -40,7 +40,7 @@ export function ContractModal({
   mode,
 }: ContractModalProps) {
   const [formData, setFormData] = useState<ContractFormData>(initialData || emptyForm);
-  const { data: clients = [] } = useClients();
+  const { data: clients = [] } = useClientOptions();
   const [wasOpen, setWasOpen] = useState(isOpen);
 
   // Reset the form only when the modal opens, so a refetch of initialData can't wipe edits.
