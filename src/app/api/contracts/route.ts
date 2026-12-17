@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
 import { Prisma } from '@prisma/client';
 import { parsePaging } from '@/lib/paging';
+import { notifyAdminsOfPending } from '@/lib/notify';
 
 export async function GET(req: NextRequest) {
   const [user, errorRes] = await requireAuth();
@@ -115,6 +116,10 @@ export async function POST(req: Request) {
       userId: user.id,
     },
   });
+
+  if (contract.status === 'PENDING') {
+    await notifyAdminsOfPending(user, contract.client.name);
+  }
 
   return NextResponse.json(
     {

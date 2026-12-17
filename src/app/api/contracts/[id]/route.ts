@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
+import { notify, notifyAdminsOfPending } from '@/lib/notify';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -108,20 +109,17 @@ export async function PATCH(req: Request, { params }: Params) {
     },
   });
 
-  // Tell the contract's owner when someone else changes its status, unless they opted out.
-  if (statusChanged && existing.createdById !== user.id) {
-    const pref = await prisma.userPreference.findUnique({
-      where: { userId: existing.createdById },
-      select: { contractUpdates: true },
-    });
-    if (pref?.contractUpdates ?? true) {
-      await prisma.notification.create({
-        data: {
-          userId: existing.createdById,
-          text: `${user.name} changed the ${contract.client.name} contract to ${contract.status.toLowerCase()}`,
-        },
-      });
-    }
+  // Tell the contract's owner when someone else changes it.
+  if (existing.createdById !== user.id) {
+    await notify(
+      [existing.createdById],
+      statusChanged
+        ? `${user.name} changed the ${contract.client.name} contract to ${contract.status.toLowerCase()}`
+        : `${user.name} edited the ${contract.client.name} contract`,
+    );
+  }
+  if (statusChanged && contract.status === 'PENDING') {
+    await notifyAdminsOfPending(user, contract.client.name);
   }
 
   return NextResponse.json({
