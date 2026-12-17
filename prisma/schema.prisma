@@ -105,7 +105,7 @@ model UserPreference {
   language           String  @default("en")
   dateFormat         String  @default("mdy")
   currency           String  @default("usd")
-  timezone           String  @default("pst")
+  timezone           String  @default("auto")
 
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

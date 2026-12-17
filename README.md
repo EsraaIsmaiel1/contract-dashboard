@@ -17,7 +17,7 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 
 ### Not finished yet
 
-- Only the **date format** and **contract updates** preferences are used. No emails or push notifications are sent, and there is no dark mode, translation, or timezone handling. Currency is not applied because contract values are stored without a currency.
+- Only the **date format**, **timezone** and **contract updates** preferences are used. No emails or push notifications are sent, and there is no dark mode or translation. Currency is not applied because contract values are stored without a currency.
 - No two-factor authentication or avatar upload.
 - **Password reset emails** are not sent, so in production users can't reset a forgotten password yet. In development the reset link is printed to the server log; in production it is never logged.
 - Notifications are only created when someone changes the status of a contract you created.

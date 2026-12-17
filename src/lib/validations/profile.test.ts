@@ -41,3 +41,14 @@ describe('passwordChangeSchema', () => {
     ).toBe(true);
   });
 });
+
+describe('timezone preference', () => {
+  it('accepts auto and real IANA zones', () => {
+    expect(preferencesUpdateSchema.safeParse({ timezone: 'auto' }).success).toBe(true);
+    expect(preferencesUpdateSchema.safeParse({ timezone: 'Africa/Cairo' }).success).toBe(true);
+  });
+  it('rejects the old codes and made-up zones', () => {
+    expect(preferencesUpdateSchema.safeParse({ timezone: 'pst' }).success).toBe(false);
+    expect(preferencesUpdateSchema.safeParse({ timezone: 'Mars/Olympus' }).success).toBe(false);
+  });
+});

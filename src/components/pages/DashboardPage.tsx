@@ -20,7 +20,7 @@ import { SkeletonLoader } from '@/components/SkeletonLoader';
 import { EmptyState } from '@/components/EmptyState';
 import { useDashboardSummary } from '@/lib/queries/dashboard';
 import { useContracts } from '@/lib/queries/contracts';
-import { useFormatDate } from '@/lib/queries/profile';
+import { useFormatDate, useTimeZone } from '@/lib/queries/profile';
 
 const STATUS_ROWS = [
   { key: 'approved', name: 'Approved', fill: 'var(--chart-2)' },
@@ -51,7 +51,9 @@ export function DashboardPage() {
 
   const formatDate = useFormatDate();
 
+  const timeZone = useTimeZone();
   const currentDate = new Date().toLocaleDateString('en-US', {
+    timeZone,
     weekday: 'long',
     year: 'numeric',
     month: 'long',

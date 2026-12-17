@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from './query-keys';
 import type { PreferencesUpdate, ProfileUpdate } from '@/lib/validations/profile';
-import { formatDate } from '@/lib/formatDate';
+import { formatDate, resolveTimeZone } from '@/lib/formatDate';
 
 export type Profile = {
   id: string;
@@ -85,8 +85,18 @@ export function useChangePassword() {
   });
 }
 
-/** Date formatter that follows the current user's dateFormat preference. */
+/**
+ * Date formatter that follows the user's dateFormat and timezone preferences.
+ * Use { dateOnly: true } for calendar dates (contract start/end) so the day never shifts.
+ */
 export function useFormatDate() {
   const { data } = usePreferences();
-  return (value: string | Date) => formatDate(value, data?.dateFormat);
+  return (value: string | Date, { dateOnly = false } = {}) =>
+    formatDate(value, data?.dateFormat, dateOnly ? 'UTC' : resolveTimeZone(data?.timezone));
+}
+
+/** The user's timezone for Intl formatting; undefined means the device's own. */
+export function useTimeZone() {
+  const { data } = usePreferences();
+  return resolveTimeZone(data?.timezone);
 }

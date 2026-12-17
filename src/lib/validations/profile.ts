@@ -18,12 +18,25 @@ export const profileUpdateSchema = z.object({
   bio: optionalText(500),
 });
 
+/** 'auto' (the device's timezone) or any IANA zone the runtime knows, e.g. Africa/Cairo. */
+export function isValidTimeZone(value: string) {
+  if (value === 'auto') return true;
+  // ICU also accepts legacy aliases ('est' becomes America/Panama), so require a canonical name.
+  if (Intl.supportedValuesOf('timeZone').includes(value)) return true;
+  try {
+    return (
+      new Intl.DateTimeFormat('en-US', { timeZone: value }).resolvedOptions().timeZone === value
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const PREFERENCE_OPTIONS = {
   theme: ['light', 'dark', 'system'],
   language: ['en', 'es', 'fr', 'de'],
   dateFormat: ['mdy', 'dmy', 'ymd'],
   currency: ['usd', 'eur', 'gbp', 'jpy'],
-  timezone: ['pst', 'mst', 'cst', 'est'],
 } as const;
 
 export const preferencesUpdateSchema = z.object({
@@ -35,7 +48,7 @@ export const preferencesUpdateSchema = z.object({
   language: z.enum(PREFERENCE_OPTIONS.language).optional(),
   dateFormat: z.enum(PREFERENCE_OPTIONS.dateFormat).optional(),
   currency: z.enum(PREFERENCE_OPTIONS.currency).optional(),
-  timezone: z.enum(PREFERENCE_OPTIONS.timezone).optional(),
+  timezone: z.string().refine(isValidTimeZone, 'Unknown timezone').optional(),
 });
 
 export const passwordChangeSchema = z.object({

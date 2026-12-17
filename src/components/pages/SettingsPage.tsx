@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { User, Bell, Lock, Palette, Mail, Smartphone } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
+import { timeZoneOptions } from '@/lib/formatDate';
 import { EmptyState } from '@/components/EmptyState';
 import { toast } from 'sonner';
 import {
@@ -84,6 +85,7 @@ function AccountTab({ profile, prefs }: { profile: Profile; prefs: Preferences }
     phone: profile.phone ?? '',
   });
   const [timezone, setTimezone] = useState(prefs.timezone);
+  const zoneOptions = useMemo(() => timeZoneOptions(), []);
   const saving = updateProfile.isPending || updatePreferences.isPending;
 
   const handleSave = async () => {
@@ -138,12 +140,7 @@ function AccountTab({ profile, prefs }: { profile: Profile; prefs: Preferences }
           label="Timezone"
           value={timezone}
           onChange={setTimezone}
-          options={{
-            pst: 'Pacific Time (PT)',
-            mst: 'Mountain Time (MT)',
-            cst: 'Central Time (CT)',
-            est: 'Eastern Time (ET)',
-          }}
+          options={zoneOptions}
         />
       </div>
       <div className="flex justify-end">

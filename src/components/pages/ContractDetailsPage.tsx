@@ -141,7 +141,9 @@ export function ContractDetailsPage() {
             </div>
             <div>
               <div className="text-sm text-gray-600 mb-1">Start Date</div>
-              <div className="font-medium text-gray-900">{formatDate(contract.startDate)}</div>
+              <div className="font-medium text-gray-900">
+                {formatDate(contract.startDate, { dateOnly: true })}
+              </div>
             </div>
           </div>
 
@@ -151,7 +153,9 @@ export function ContractDetailsPage() {
             </div>
             <div>
               <div className="text-sm text-gray-600 mb-1">End Date</div>
-              <div className="font-medium text-gray-900">{formatDate(contract.endDate)}</div>
+              <div className="font-medium text-gray-900">
+                {formatDate(contract.endDate, { dateOnly: true })}
+              </div>
             </div>
           </div>
         </div>

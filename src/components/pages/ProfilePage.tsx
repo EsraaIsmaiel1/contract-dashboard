@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
 import { EmptyState } from '@/components/EmptyState';
 import { toast } from 'sonner';
-import { useProfile, useUpdateProfile, type Profile } from '@/lib/queries/profile';
+import { useProfile, useTimeZone, useUpdateProfile, type Profile } from '@/lib/queries/profile';
 
 type ProfileForm = Pick<Profile, 'name' | 'email'> & {
   phone: string;
@@ -37,8 +37,9 @@ const formatCurrency = (value: number) =>
     minimumFractionDigits: 0,
   }).format(value);
 
-const formatDateTime = (dateString: string) =>
+const formatDateTime = (dateString: string, timeZone?: string) =>
   new Date(dateString).toLocaleDateString('en-US', {
+    timeZone,
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -64,6 +65,7 @@ export function ProfilePage() {
   const profileQuery = useProfile();
   const updateProfile = useUpdateProfile();
   const [form, setForm] = useState<ProfileForm | null>(null);
+  const timeZone = useTimeZone();
 
   const header = (
     <div>
@@ -160,6 +162,7 @@ export function ProfilePage() {
     {
       icon: Calendar,
       value: `Joined ${new Date(profile.createdAt).toLocaleDateString('en-US', {
+        timeZone,
         month: 'long',
         year: 'numeric',
       })}`,
@@ -291,7 +294,7 @@ export function ProfilePage() {
                       <p className="text-sm text-gray-600 mt-1">{activity.description}</p>
                       <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {formatDateTime(activity.createdAt)}
+                        {formatDateTime(activity.createdAt, timeZone)}
                       </p>
                     </div>
                   </Link>
