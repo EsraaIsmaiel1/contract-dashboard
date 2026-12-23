@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Bell, ChevronDown, User, Settings, LogOut } from 'lucide-react';
 import { useCurrentUser, useLogoutMutation } from '@/lib/queries/auth';
@@ -67,6 +68,7 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
         <div className="relative">
           <button
             type="button"
+            aria-label="Notifications"
             onClick={() => (showNotifications ? closeNotifications() : setShowNotifications(true))}
             className="relative p-2 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
           >
@@ -89,23 +91,38 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
                       No notifications
                     </div>
                   ) : (
-                    notifications.map((notification) => (
-                      <div
-                        key={notification.id}
-                        className={`px-4 py-3 hover:bg-gray-50 cursor-pointer border-l-2 ${
-                          !notification.read
-                            ? 'border-indigo-600 bg-indigo-50/30'
-                            : 'border-transparent'
-                        }`}
-                      >
-                        <p className="text-sm text-gray-900">{notification.text}</p>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {formatDistanceToNow(new Date(notification.createdAt), {
-                            addSuffix: true,
-                          })}
-                        </p>
-                      </div>
-                    ))
+                    notifications.map((notification) => {
+                      const className = cn(
+                        'block px-4 py-3 border-l-2',
+                        notification.read
+                          ? 'border-transparent'
+                          : 'border-indigo-600 bg-indigo-50/30',
+                      );
+                      const body = (
+                        <>
+                          <p className="text-sm text-gray-900">{notification.text}</p>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {formatDistanceToNow(new Date(notification.createdAt), {
+                              addSuffix: true,
+                            })}
+                          </p>
+                        </>
+                      );
+                      return notification.contractId ? (
+                        <Link
+                          key={notification.id}
+                          href={`/dashboard/contracts/${notification.contractId}`}
+                          onClick={closeNotifications}
+                          className={cn(className, 'hover:bg-gray-50')}
+                        >
+                          {body}
+                        </Link>
+                      ) : (
+                        <div key={notification.id} className={className}>
+                          {body}
+                        </div>
+                      );
+                    })
                   )}
                 </div>
               </div>

@@ -8,6 +8,7 @@ export type Notification = {
   text: string;
   read: boolean;
   createdAt: string;
+  contractId: string | null;
 };
 
 async function fetchNotifications(): Promise<Notification[]> {

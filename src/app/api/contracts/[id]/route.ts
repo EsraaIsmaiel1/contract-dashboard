@@ -129,10 +129,11 @@ export async function PATCH(req: Request, { params }: Params) {
       statusChanged
         ? `${user.name} changed the ${contract.client.name} contract to ${contract.status.toLowerCase()}`
         : `${user.name} edited the ${contract.client.name} contract`,
+      contract.id,
     );
   }
   if (statusChanged && contract.status === 'PENDING') {
-    await notifyAdminsOfPending(user, contract.client.name);
+    await notifyAdminsOfPending(user, contract.client.name, contract.id);
   }
 
   return NextResponse.json({

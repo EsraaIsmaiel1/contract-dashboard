@@ -118,7 +118,7 @@ export async function POST(req: Request) {
   });
 
   if (contract.status === 'PENDING') {
-    await notifyAdminsOfPending(user, contract.client.name);
+    await notifyAdminsOfPending(user, contract.client.name, contract.id);
   }
 
   return NextResponse.json(

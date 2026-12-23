@@ -79,7 +79,8 @@ model Contract {
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
 
-  activities ContractActivity[]
+  activities    ContractActivity[]
+  notifications Notification[]
 }
 
 model ContractActivity {
@@ -130,4 +131,8 @@ model Notification {
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // The contract it is about. Null for older rows, and after that contract is deleted.
+  contractId String?
+  contract   Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
 }
