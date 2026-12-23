@@ -1,9 +1,24 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
 import { notify, notifyAdminsOfPending } from '@/lib/notify';
+import { contractPermissionError } from '@/lib/permissions';
 
 type Params = { params: Promise<{ id: string }> };
+
+// The write is filtered on the status that was checked, so an approval that lands in between
+// makes Prisma report "no row" instead of being overwritten.
+function nullIfChanged(e: unknown) {
+  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025') return null;
+  throw e;
+}
+
+const changedResponse = () =>
+  NextResponse.json(
+    { message: 'This contract just changed. Reload and try again.' },
+    { status: 409 },
+  );
 
 export async function GET(_req: Request, { params }: Params) {
   const [user, errorRes] = await requireAuth();
@@ -66,6 +81,10 @@ export async function PATCH(req: Request, { params }: Params) {
     return NextResponse.json({ message: 'Contract not found' }, { status: 404 });
   }
 
+  const nextStatus = typeof status === 'string' && status ? status.toUpperCase() : undefined;
+  const denied = contractPermissionError(user.role, existing.status, nextStatus);
+  if (denied) return forbiddenResponse(denied);
+
   if (clientId && typeof clientId === 'string') {
     const clientExists = await prisma.client.findUnique({ where: { id: clientId } });
     if (!clientExists) {
@@ -76,8 +95,8 @@ export async function PATCH(req: Request, { params }: Params) {
   const statusChanged =
     status && typeof status === 'string' && status.toUpperCase() !== existing.status;
 
-  const contract = await prisma.contract.update({
-    where: { id },
+  const update = prisma.contract.update({
+    where: { id, status: existing.status },
     data: {
       ...(clientId && typeof clientId === 'string' && { clientId }),
       ...(value != null && { value: Number(value) }),
@@ -94,6 +113,8 @@ export async function PATCH(req: Request, { params }: Params) {
       createdBy: { select: { name: true } },
     },
   });
+  const contract = await update.catch(nullIfChanged);
+  if (!contract) return changedResponse();
 
   const activityAction = statusChanged ? 'Status Updated' : 'Contract Updated';
   const activityDesc = statusChanged
@@ -148,7 +169,13 @@ export async function DELETE(_req: Request, { params }: Params) {
     return NextResponse.json({ message: 'Contract not found' }, { status: 404 });
   }
 
-  await prisma.contract.delete({ where: { id } });
+  const denied = contractPermissionError(user.role, existing.status);
+  if (denied) return forbiddenResponse(denied);
+
+  const deleted = await prisma.contract
+    .delete({ where: { id, status: existing.status } })
+    .catch(nullIfChanged);
+  if (deleted === null) return changedResponse();
 
   return NextResponse.json({ message: 'Contract deleted' });
 }

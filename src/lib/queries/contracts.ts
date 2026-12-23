@@ -165,13 +165,13 @@ export function useUpdateContract(
   return useMutation({
     ...options,
     mutationFn: updateContract,
-    onSuccess: (data, variables, onMutateResult, context) => {
+    onSettled: (data, error, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.contracts.all });
       qc.invalidateQueries({
         queryKey: queryKeys.contracts.detail(variables.id),
       });
       qc.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      options?.onSuccess?.(data, variables, onMutateResult, context);
+      options?.onSettled?.(data, error, variables, onMutateResult, context);
     },
   });
 }
@@ -181,11 +181,11 @@ export function useDeleteContract(options?: UseMutationOptions<void, Error, stri
   return useMutation({
     ...options,
     mutationFn: deleteContract,
-    onSuccess: (data, variables, onMutateResult, context) => {
+    onSettled: (data, error, variables, onMutateResult, context) => {
       qc.invalidateQueries({ queryKey: queryKeys.contracts.all });
       qc.invalidateQueries({ queryKey: queryKeys.clients.all });
       qc.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      options?.onSuccess?.(data, variables, onMutateResult, context);
+      options?.onSettled?.(data, error, variables, onMutateResult, context);
     },
   });
 }

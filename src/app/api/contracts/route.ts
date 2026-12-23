@@ -4,6 +4,7 @@ import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
 import { Prisma } from '@prisma/client';
 import { parsePaging } from '@/lib/paging';
 import { notifyAdminsOfPending } from '@/lib/notify';
+import { contractPermissionError } from '@/lib/permissions';
 
 export async function GET(req: NextRequest) {
   const [user, errorRes] = await requireAuth();
@@ -84,6 +85,9 @@ export async function POST(req: Request) {
   if (!clientId || value == null || !startDate || !endDate || !description) {
     return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
   }
+
+  const denied = contractPermissionError(user.role, null, status?.toUpperCase());
+  if (denied) return forbiddenResponse(denied);
 
   const clientExists = await prisma.client.findUnique({
     where: { id: clientId },

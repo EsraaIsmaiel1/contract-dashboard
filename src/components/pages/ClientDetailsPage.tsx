@@ -21,6 +21,8 @@ import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/EmptyState';
 import { ClientModal, type ClientFormData } from '@/components/ClientModal';
 import { toast } from 'sonner';
+import { canEdit as canEditRole } from '@/lib/permissions';
+import { useCurrentUser } from '@/lib/queries/auth';
 import { useFormatDate } from '@/lib/queries/profile';
 import { useState } from 'react';
 import { useClient, useUpdateClient } from '@/lib/queries/clients';
@@ -33,8 +35,10 @@ export function ClientDetailsPage() {
   const [showEditModal, setShowEditModal] = useState(false);
 
   const { data: client, isLoading } = useClient(id);
+  const { data: currentUser } = useCurrentUser();
   const updateMutation = useUpdateClient({
     onSuccess: () => toast.success('Client updated successfully'),
+    onError: (err) => toast.error(err.message),
   });
 
   if (isLoading) {
@@ -164,13 +168,15 @@ export function ClientDetailsPage() {
               </div>
             </div>
           </div>
-          <button
-            onClick={() => setShowEditModal(true)}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm text-gray-700"
-          >
-            <Edit className="w-4 h-4" />
-            Edit Client
-          </button>
+          {canEditRole(currentUser?.role) && (
+            <button
+              onClick={() => setShowEditModal(true)}
+              className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm text-gray-700"
+            >
+              <Edit className="w-4 h-4" />
+              Edit Client
+            </button>
+          )}
         </div>
       </div>
 

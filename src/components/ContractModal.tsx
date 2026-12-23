@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useClientOptions } from '@/lib/queries/clients';
+import { useCurrentUser } from '@/lib/queries/auth';
 
 export type ContractStatus = 'approved' | 'pending' | 'rejected' | 'draft';
 
@@ -41,6 +42,7 @@ export function ContractModal({
 }: ContractModalProps) {
   const [formData, setFormData] = useState<ContractFormData>(initialData || emptyForm);
   const { data: clients = [] } = useClientOptions();
+  const { data: currentUser } = useCurrentUser();
   const [wasOpen, setWasOpen] = useState(isOpen);
 
   // Reset the form only when the modal opens, so a refetch of initialData can't wipe edits.
@@ -48,6 +50,9 @@ export function ContractModal({
     setWasOpen(isOpen);
     if (isOpen) setFormData(initialData || emptyForm);
   }
+
+  // Only admins approve or reject; a contract that is already rejected still shows as such.
+  const isAdmin = currentUser?.role === 'ADMIN';
 
   if (!isOpen) return null;
 
@@ -132,8 +137,10 @@ export function ContractModal({
               >
                 <option value="draft">Draft</option>
                 <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
+                {isAdmin && <option value="approved">Approved</option>}
+                {(isAdmin || initialData?.status === 'rejected') && (
+                  <option value="rejected">Rejected</option>
+                )}
               </select>
             </div>
           </div>

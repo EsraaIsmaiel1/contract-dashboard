@@ -7,6 +7,8 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { ContractModal, type ContractFormData } from '@/components/ContractModal';
 import { EmptyState } from '@/components/EmptyState';
 import { toast } from 'sonner';
+import { canEdit as canEditRole } from '@/lib/permissions';
+import { useCurrentUser } from '@/lib/queries/auth';
 import { useFormatDate } from '@/lib/queries/profile';
 import {
   useContracts,
@@ -39,14 +41,23 @@ export function ContractsPage() {
   // Deleting the last row of the last page leaves us past the end.
   if (totalPages > 0 && currentPage > totalPages) setCurrentPage(totalPages);
 
+  const { data: currentUser } = useCurrentUser();
+  const canEdit = canEditRole(currentUser?.role);
+  // Approved contracts are locked for everyone but admins.
+  const canChange = (status: ContractStatus) =>
+    canEdit && (currentUser?.role === 'ADMIN' || status !== 'approved');
+
   const createMutation = useCreateContract({
     onSuccess: () => toast.success('Contract created successfully'),
+    onError: (err) => toast.error(err.message),
   });
   const updateMutation = useUpdateContract({
     onSuccess: () => toast.success('Contract updated successfully'),
+    onError: (err) => toast.error(err.message),
   });
   const deleteMutation = useDeleteContract({
     onSuccess: () => toast.success('Contract deleted successfully'),
+    onError: (err) => toast.error(err.message),
   });
 
   const formatCurrency = (value: number) =>
@@ -108,13 +119,15 @@ export function ContractsPage() {
           <h1 className="text-2xl font-semibold text-gray-900">Contracts</h1>
           <p className="text-gray-600 mt-1">Manage all your contracts in one place</p>
         </div>
-        <button
-          onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          New Contract
-        </button>
+        {canEdit && (
+          <button
+            onClick={() => setShowModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+            New Contract
+          </button>
+        )}
       </div>
 
       <div className="bg-white border border-gray-200 rounded-xl p-4">
@@ -223,23 +236,27 @@ export function ContractsPage() {
                         >
                           <Eye className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => {
-                            setEditingContract(contract);
-                            setShowModal(true);
-                          }}
-                          className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="Edit contract"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteContract(contract.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Delete contract"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {canChange(contract.status) && (
+                          <>
+                            <button
+                              onClick={() => {
+                                setEditingContract(contract);
+                                setShowModal(true);
+                              }}
+                              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                              title="Edit contract"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteContract(contract.id)}
+                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                              title="Delete contract"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

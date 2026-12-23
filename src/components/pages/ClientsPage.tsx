@@ -38,6 +38,8 @@ import {
 } from '@/components/ui/select';
 import { ClientModal, type ClientFormData } from '@/components/ClientModal';
 import { toast } from 'sonner';
+import { canEdit as canEditRole } from '@/lib/permissions';
+import { useCurrentUser } from '@/lib/queries/auth';
 import {
   useClients,
   useCreateClient,
@@ -72,11 +74,16 @@ export function ClientsPage() {
   // Deleting the last card of the last page leaves us past the end.
   if (totalPages > 0 && currentPage > totalPages) setCurrentPage(totalPages);
 
+  const { data: currentUser } = useCurrentUser();
+  const canEdit = canEditRole(currentUser?.role);
+
   const createMutation = useCreateClient({
     onSuccess: () => toast.success('Client added successfully'),
+    onError: (err) => toast.error(err.message),
   });
   const updateMutation = useUpdateClient({
     onSuccess: () => toast.success('Client updated successfully'),
+    onError: (err) => toast.error(err.message),
   });
   const deleteMutation = useDeleteClient({
     onSuccess: () => {
@@ -146,16 +153,18 @@ export function ClientsPage() {
           <h1 className="text-2xl font-semibold text-gray-900">Clients</h1>
           <p className="text-gray-600 mt-1">Manage your client relationships</p>
         </div>
-        <Button
-          onClick={() => {
-            setEditingClient(null);
-            setShowModal(true);
-          }}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Client
-        </Button>
+        {canEdit && (
+          <Button
+            onClick={() => {
+              setEditingClient(null);
+              setShowModal(true);
+            }}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Client
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -313,18 +322,22 @@ export function ClientsPage() {
                       <Eye className="w-4 h-4" />
                       View Details
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => openEdit(client)} className="gap-2">
-                      <Pencil className="w-4 h-4" />
-                      Edit Client
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={() => setDeletingClient(client)}
-                      className="text-red-600 focus:text-red-600 gap-2"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      Delete Client
-                    </DropdownMenuItem>
+                    {canEdit && (
+                      <>
+                        <DropdownMenuItem onClick={() => openEdit(client)} className="gap-2">
+                          <Pencil className="w-4 h-4" />
+                          Edit Client
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => setDeletingClient(client)}
+                          className="text-red-600 focus:text-red-600 gap-2"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Delete Client
+                        </DropdownMenuItem>
+                      </>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>

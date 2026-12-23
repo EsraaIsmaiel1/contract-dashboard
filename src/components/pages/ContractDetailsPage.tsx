@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { ContractModal, type ContractFormData } from '@/components/ContractModal';
 import { toast } from 'sonner';
+import { canEdit as canEditRole } from '@/lib/permissions';
 import { useFormatDate } from '@/lib/queries/profile';
 import { useContract, useUpdateContract } from '@/lib/queries/contracts';
 import { useCurrentUser } from '@/lib/queries/auth';
@@ -22,6 +23,7 @@ export function ContractDetailsPage() {
   const { data: currentUser } = useCurrentUser();
   const updateMutation = useUpdateContract({
     onSuccess: () => toast.success('Contract updated successfully'),
+    onError: (err) => toast.error(err.message),
   });
 
   if (isLoading) {
@@ -67,7 +69,8 @@ export function ContractDetailsPage() {
     return `${diffInDays} days ago`;
   };
 
-  const canEdit = currentUser?.role === 'ADMIN' || currentUser?.role === 'SALES';
+  const isLocked = contract.status === 'approved' && currentUser?.role !== 'ADMIN';
+  const canEdit = canEditRole(currentUser?.role) && !isLocked;
 
   const handleEditSubmit = (data: ContractFormData) => {
     updateMutation.mutate({
@@ -236,8 +239,10 @@ export function ContractDetailsPage() {
       {!canEdit && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
           <p className="text-sm text-amber-800">
-            <strong>Note:</strong> You have view-only access to this contract. Contact an admin to
-            make changes.
+            <strong>Note:</strong>{' '}
+            {isLocked && canEditRole(currentUser?.role)
+              ? 'This contract is approved, so only an admin can change it.'
+              : 'You have view-only access to this contract. Contact an admin to make changes.'}
           </p>
         </div>
       )}
