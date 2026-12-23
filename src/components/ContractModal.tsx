@@ -117,6 +117,8 @@ export function ContractModal({
                 <span className="absolute left-4 top-2 text-gray-500">$</span>
                 <input
                   type="number"
+                  min="0.01"
+                  step="any"
                   required
                   value={formData.value || ''}
                   onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
@@ -163,6 +165,7 @@ export function ContractModal({
                 type="date"
                 required
                 value={formData.endDate}
+                min={formData.startDate}
                 onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
               />
@@ -170,8 +173,9 @@ export function ContractModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Description *</label>
             <textarea
+              required
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               rows={4}

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
+import { clientUpdateSchema } from '@/lib/validations/records';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -57,27 +58,12 @@ export async function PATCH(req: Request, { params }: Params) {
   if (user.role === 'VIEWER') return forbiddenResponse();
 
   const { id } = await params;
-  const body = await req.json();
-  const { name, contactName, email, phone, industry, status, address, website } = body as Record<
-    string,
-    string
-  >;
+  const parsed = clientUpdateSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ message: parsed.error.issues[0].message }, { status: 400 });
+  }
 
-  const client = await prisma.client.update({
-    where: { id },
-    data: {
-      ...(name !== undefined && { name }),
-      ...(contactName !== undefined && { contactName }),
-      ...(email !== undefined && { email }),
-      ...(phone !== undefined && { phone }),
-      ...(industry !== undefined && { industry }),
-      ...(status !== undefined && {
-        status: status.toUpperCase() as 'ACTIVE' | 'INACTIVE',
-      }),
-      ...(address !== undefined && { address }),
-      ...(website !== undefined && { website: website || null }),
-    },
-  });
+  const client = await prisma.client.update({ where: { id }, data: parsed.data });
 
   return NextResponse.json({
     id: client.id,

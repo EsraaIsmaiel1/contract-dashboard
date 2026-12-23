@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
+import { clientCreateSchema } from '@/lib/validations/records';
 import { Prisma } from '@prisma/client';
 import { parsePaging } from '@/lib/paging';
 
@@ -101,28 +102,12 @@ export async function POST(req: Request) {
 
   if (user.role === 'VIEWER') return forbiddenResponse();
 
-  const body = await req.json();
-  const { name, contactName, email, phone, industry, status, address, website } = body as Record<
-    string,
-    string
-  >;
-
-  if (!name || !contactName || !email || !phone || !industry || !address) {
-    return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
+  const parsed = clientCreateSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ message: parsed.error.issues[0].message }, { status: 400 });
   }
 
-  const client = await prisma.client.create({
-    data: {
-      name,
-      contactName,
-      email,
-      phone,
-      industry,
-      status: (status?.toUpperCase() ?? 'ACTIVE') as 'ACTIVE' | 'INACTIVE',
-      address,
-      website: website || null,
-    },
-  });
+  const client = await prisma.client.create({ data: parsed.data });
 
   return NextResponse.json(
     {

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
+import { contractCreateSchema, dateOrderError } from '@/lib/validations/records';
 import { Prisma } from '@prisma/client';
 import { parsePaging } from '@/lib/paging';
 import { notifyAdminsOfPending } from '@/lib/notify';
@@ -73,21 +74,15 @@ export async function POST(req: Request) {
   if (errorRes) return errorRes;
   if (user.role === 'VIEWER') return forbiddenResponse();
 
-  const body = await req.json();
-  const { clientId, value, status, startDate, endDate, description } = body as {
-    clientId?: string;
-    value?: number;
-    status?: string;
-    startDate?: string;
-    endDate?: string;
-    description?: string;
-  };
-
-  if (!clientId || value == null || !startDate || !endDate || !description) {
-    return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
+  const parsed = contractCreateSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ message: parsed.error.issues[0].message }, { status: 400 });
   }
+  const { clientId, value, status = 'DRAFT', startDate, endDate, description } = parsed.data;
+  const dateError = dateOrderError(startDate, endDate);
+  if (dateError) return NextResponse.json({ message: dateError }, { status: 400 });
 
-  const denied = contractPermissionError(user.role, null, status?.toUpperCase());
+  const denied = contractPermissionError(user.role, null, status);
   if (denied) return forbiddenResponse(denied);
 
   const clientExists = await prisma.client.findUnique({
@@ -101,9 +96,9 @@ export async function POST(req: Request) {
     data: {
       clientId,
       value,
-      status: (status?.toUpperCase() ?? 'DRAFT') as 'APPROVED' | 'PENDING' | 'REJECTED' | 'DRAFT',
-      startDate: new Date(startDate),
-      endDate: new Date(endDate),
+      status,
+      startDate,
+      endDate,
       description,
       createdById: user.id,
     },

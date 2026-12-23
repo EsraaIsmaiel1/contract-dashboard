@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
+import { contractUpdateSchema, dateOrderError } from '@/lib/validations/records';
 import { notify, notifyAdminsOfPending } from '@/lib/notify';
 import { canDeleteContract, contractPermissionError } from '@/lib/permissions';
 
@@ -71,44 +72,34 @@ export async function PATCH(req: Request, { params }: Params) {
   if (user.role === 'VIEWER') return forbiddenResponse();
 
   const { id } = await params;
-  const body = await req.json();
-  const { clientId, value, status, startDate, endDate, description } = body as Record<
-    string,
-    string | number | undefined
-  >;
+  const parsed = contractUpdateSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ message: parsed.error.issues[0].message }, { status: 400 });
+  }
+  const { clientId, status, startDate, endDate } = parsed.data;
 
   const existing = await prisma.contract.findUnique({ where: { id } });
   if (!existing) {
     return NextResponse.json({ message: 'Contract not found' }, { status: 404 });
   }
 
-  const nextStatus = typeof status === 'string' && status ? status.toUpperCase() : undefined;
-  const denied = contractPermissionError(user.role, existing.status, nextStatus);
+  const denied = contractPermissionError(user.role, existing.status, status);
   if (denied) return forbiddenResponse(denied);
+  const dateError = dateOrderError(startDate ?? existing.startDate, endDate ?? existing.endDate);
+  if (dateError) return NextResponse.json({ message: dateError }, { status: 400 });
 
-  if (clientId && typeof clientId === 'string') {
+  if (clientId) {
     const clientExists = await prisma.client.findUnique({ where: { id: clientId } });
     if (!clientExists) {
       return NextResponse.json({ message: 'Client not found' }, { status: 404 });
     }
   }
 
-  const statusChanged =
-    status && typeof status === 'string' && status.toUpperCase() !== existing.status;
+  const statusChanged = status !== undefined && status !== existing.status;
 
   const update = prisma.contract.update({
     where: { id, status: existing.status },
-    data: {
-      ...(clientId && typeof clientId === 'string' && { clientId }),
-      ...(value != null && { value: Number(value) }),
-      ...(status &&
-        typeof status === 'string' && {
-          status: status.toUpperCase() as 'APPROVED' | 'PENDING' | 'REJECTED' | 'DRAFT',
-        }),
-      ...(startDate && typeof startDate === 'string' && { startDate: new Date(startDate) }),
-      ...(endDate && typeof endDate === 'string' && { endDate: new Date(endDate) }),
-      ...(description && typeof description === 'string' && { description }),
-    },
+    data: parsed.data,
     include: {
       client: { select: { name: true } },
       createdBy: { select: { name: true } },
@@ -119,7 +110,7 @@ export async function PATCH(req: Request, { params }: Params) {
 
   const activityAction = statusChanged ? 'Status Updated' : 'Contract Updated';
   const activityDesc = statusChanged
-    ? `Contract status changed from ${existing.status.toLowerCase()} to ${(status as string).toLowerCase()}`
+    ? `Contract status changed from ${existing.status.toLowerCase()} to ${contract.status.toLowerCase()}`
     : `Contract details updated`;
 
   await prisma.contractActivity.create({
