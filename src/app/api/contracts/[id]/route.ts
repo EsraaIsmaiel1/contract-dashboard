@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
 import { notify, notifyAdminsOfPending } from '@/lib/notify';
-import { contractPermissionError } from '@/lib/permissions';
+import { canDeleteContract, contractPermissionError } from '@/lib/permissions';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -51,6 +51,7 @@ export async function GET(_req: Request, { params }: Params) {
     status: contract.status.toLowerCase(),
     createdDate: contract.createdAt.toISOString(),
     createdBy: contract.createdBy.name,
+    createdById: contract.createdById,
     startDate: contract.startDate.toISOString(),
     endDate: contract.endDate.toISOString(),
     description: contract.description,
@@ -151,6 +152,7 @@ export async function PATCH(req: Request, { params }: Params) {
     status: contract.status.toLowerCase(),
     createdDate: contract.createdAt.toISOString(),
     createdBy: contract.createdBy.name,
+    createdById: contract.createdById,
     startDate: contract.startDate.toISOString(),
     endDate: contract.endDate.toISOString(),
     description: contract.description,
@@ -171,6 +173,9 @@ export async function DELETE(_req: Request, { params }: Params) {
 
   const denied = contractPermissionError(user.role, existing.status);
   if (denied) return forbiddenResponse(denied);
+  if (!canDeleteContract(user, existing.createdById)) {
+    return forbiddenResponse('You can only delete your own contracts');
+  }
 
   const deleted = await prisma.contract
     .delete({ where: { id, status: existing.status } })

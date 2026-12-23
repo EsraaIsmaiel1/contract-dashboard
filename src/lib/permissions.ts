@@ -17,3 +17,11 @@ export function contractPermissionError(role: string, current: string | null, ne
   }
   return null;
 }
+
+/** Sales delete only their own contracts. The approved lock is checked separately. */
+export function canDeleteContract(
+  user: { id: string; role: string } | null | undefined,
+  createdById: string,
+) {
+  return canEdit(user?.role) && (user?.role === 'ADMIN' || user?.id === createdById);
+}

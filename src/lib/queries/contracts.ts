@@ -19,6 +19,7 @@ export type ContractListItem = {
   status: ContractStatus;
   createdDate: string;
   createdBy: string;
+  createdById: string;
   startDate: string;
   endDate: string;
   description: string;

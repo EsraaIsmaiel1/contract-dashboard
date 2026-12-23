@@ -70,6 +70,17 @@ describe('contract routes enforce the role rules', () => {
   });
 });
 
+describe("deleting a colleague's contract", () => {
+  it.each(['DRAFT', 'PENDING', 'REJECTED'])(
+    'refuses a sales user when it is %s',
+    async (status) => {
+      db.contract.findUnique.mockResolvedValue({ ...stored, status, createdById: 'u2' });
+      expect((await DELETE(request(), params)).status).toBe(403);
+      expect(db.contract.delete).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe('a status change between the check and the write', () => {
   it('only updates the row if the status is still the one checked', async () => {
     db.contract.update.mockRejectedValue(changed);

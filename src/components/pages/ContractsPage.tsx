@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { ContractModal, type ContractFormData } from '@/components/ContractModal';
 import { EmptyState } from '@/components/EmptyState';
 import { toast } from 'sonner';
-import { canEdit as canEditRole } from '@/lib/permissions';
+import { canDeleteContract, canEdit as canEditRole } from '@/lib/permissions';
 import { useCurrentUser } from '@/lib/queries/auth';
 import { useFormatDate } from '@/lib/queries/profile';
 import {
@@ -248,13 +248,15 @@ export function ContractsPage() {
                             >
                               <Edit className="w-4 h-4" />
                             </button>
-                            <button
-                              onClick={() => handleDeleteContract(contract.id)}
-                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                              title="Delete contract"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            {canDeleteContract(currentUser, contract.createdById) && (
+                              <button
+                                onClick={() => handleDeleteContract(contract.id)}
+                                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                title="Delete contract"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
                           </>
                         )}
                       </div>

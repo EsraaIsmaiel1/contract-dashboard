@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canEdit, contractPermissionError } from './permissions';
+import { canDeleteContract, canEdit, contractPermissionError } from './permissions';
 
 describe('canEdit', () => {
   it('is true for admin and sales only', () => {
@@ -40,5 +40,20 @@ describe('contractPermissionError', () => {
 
   it('gives viewers nothing', () => {
     expect(contractPermissionError('VIEWER', 'DRAFT')).toBeTruthy();
+  });
+});
+
+describe('canDeleteContract', () => {
+  const sales = { id: 'me', role: 'SALES' };
+
+  it('lets sales delete only their own, whatever the status', () => {
+    expect(canDeleteContract(sales, 'me')).toBe(true);
+    expect(canDeleteContract(sales, 'colleague')).toBe(false);
+  });
+
+  it("lets an admin delete anyone's and a viewer nothing", () => {
+    expect(canDeleteContract({ id: 'a', role: 'ADMIN' }, 'colleague')).toBe(true);
+    expect(canDeleteContract({ id: 'me', role: 'VIEWER' }, 'me')).toBe(false);
+    expect(canDeleteContract(undefined, 'me')).toBe(false);
   });
 });
