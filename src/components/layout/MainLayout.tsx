@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCurrentUser } from '@/lib/queries/auth';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
+import { PendingApproval } from './PendingApproval';
 import { ThemeSync } from '@/components/ThemeSync';
 
 type MainLayoutProps = {
@@ -20,6 +21,8 @@ export function MainLayout({ children }: MainLayoutProps) {
   useEffect(() => {
     if (isSuccess && user === null) router.replace('/login');
   }, [isSuccess, user, router]);
+
+  if (user?.role === 'PENDING') return <PendingApproval email={user.email} />;
 
   return (
     <div className="min-h-screen bg-gray-50">

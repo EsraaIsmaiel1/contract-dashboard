@@ -45,6 +45,17 @@ async function main() {
     },
   });
 
+  // Shared read-only login for showing the app. Its password is public by design.
+  await prisma.user.create({
+    data: {
+      name: 'Demo Visitor',
+      email: 'demo@test.com',
+      password: await hash('demo12345'),
+      role: Role.DEMO,
+      preference: { create: {} },
+    },
+  });
+
   console.log('Users created');
 
   // ── Clients ──

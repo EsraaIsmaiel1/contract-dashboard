@@ -24,8 +24,8 @@ describe('roleForNewUser', () => {
   it('makes the first account an admin', () => {
     expect(roleForNewUser(0)).toBe('ADMIN');
   });
-  it('makes later sign-ups read-only viewers', () => {
-    expect(roleForNewUser(1)).toBe('VIEWER');
-    expect(roleForNewUser(42)).toBe('VIEWER');
+  it('holds later sign-ups until an admin approves them', () => {
+    expect(roleForNewUser(1)).toBe('PENDING');
+    expect(roleForNewUser(42)).toBe('PENDING');
   });
 });

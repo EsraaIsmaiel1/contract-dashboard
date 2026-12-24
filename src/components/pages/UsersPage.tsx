@@ -15,7 +15,14 @@ import { useFormatDate } from '@/lib/queries/profile';
 import { useUpdateUserRole, useUsers, type Role } from '@/lib/queries/users';
 import { ROLES } from '@/lib/validations/users';
 
-const roleLabel = (role: Role) => role.charAt(0) + role.slice(1).toLowerCase();
+const ROLE_LABELS: Record<Role, string> = {
+  ADMIN: 'Admin',
+  SALES: 'Sales',
+  VIEWER: 'Viewer',
+  DEMO: 'Demo (locked)',
+  PENDING: 'Pending (no access)',
+};
+const roleLabel = (role: Role) => ROLE_LABELS[role];
 
 export function UsersPage() {
   const { data: me, isLoading: meLoading } = useCurrentUser();

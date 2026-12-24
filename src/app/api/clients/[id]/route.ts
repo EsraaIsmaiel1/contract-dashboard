@@ -1,3 +1,4 @@
+import { canEdit } from '@/lib/permissions';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
@@ -55,7 +56,7 @@ export async function GET(_req: Request, { params }: Params) {
 export async function PATCH(req: Request, { params }: Params) {
   const [user, errorRes] = await requireAuth();
   if (errorRes) return errorRes;
-  if (user.role === 'VIEWER') return forbiddenResponse();
+  if (!canEdit(user.role)) return forbiddenResponse();
 
   const { id } = await params;
   const parsed = clientUpdateSchema.safeParse(await req.json().catch(() => null));
@@ -82,7 +83,7 @@ export async function PATCH(req: Request, { params }: Params) {
 export async function DELETE(_req: Request, { params }: Params) {
   const [user, errorRes] = await requireAuth();
   if (errorRes) return errorRes;
-  if (user.role === 'VIEWER') return forbiddenResponse();
+  if (!canEdit(user.role)) return forbiddenResponse();
 
   const { id } = await params;
 

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAuth } from '@/lib/requireAuth';
+import { requireAuth, requireOwnAccount } from '@/lib/requireAuth';
 
 export async function GET() {
   const [user, errorRes] = await requireAuth();
@@ -17,7 +17,7 @@ export async function GET() {
 
 // Marks all of the current user's notifications as read.
 export async function PATCH() {
-  const [user, errorRes] = await requireAuth();
+  const [user, errorRes] = await requireOwnAccount();
   if (errorRes) return errorRes;
 
   await prisma.notification.updateMany({

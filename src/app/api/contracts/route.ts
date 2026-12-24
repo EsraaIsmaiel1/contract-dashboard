@@ -5,7 +5,7 @@ import { contractCreateSchema, dateOrderError } from '@/lib/validations/records'
 import { Prisma } from '@prisma/client';
 import { parsePaging } from '@/lib/paging';
 import { notifyAdminsOfPending } from '@/lib/notify';
-import { contractPermissionError } from '@/lib/permissions';
+import { canEdit, contractPermissionError } from '@/lib/permissions';
 
 export async function GET(req: NextRequest) {
   const [user, errorRes] = await requireAuth();
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: Request) {
   const [user, errorRes] = await requireAuth();
   if (errorRes) return errorRes;
-  if (user.role === 'VIEWER') return forbiddenResponse();
+  if (!canEdit(user.role)) return forbiddenResponse();
 
   const parsed = contractCreateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {

@@ -1,3 +1,4 @@
+import { canEdit } from '@/lib/permissions';
 import { NextResponse, type NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
@@ -100,7 +101,7 @@ export async function POST(req: Request) {
   const [user, errorRes] = await requireAuth();
   if (errorRes) return errorRes;
 
-  if (user.role === 'VIEWER') return forbiddenResponse();
+  if (!canEdit(user.role)) return forbiddenResponse();
 
   const parsed = clientCreateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {

@@ -16,7 +16,10 @@ export async function PATCH(req: Request, { params }: Params) {
 
   const parsed = roleUpdateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ message: 'Role must be ADMIN, SALES or VIEWER' }, { status: 400 });
+    return NextResponse.json(
+      { message: 'Role must be ADMIN, SALES, VIEWER, DEMO or PENDING' },
+      { status: 400 },
+    );
   }
 
   const exists = await prisma.user.findUnique({ where: { id }, select: { id: true } });

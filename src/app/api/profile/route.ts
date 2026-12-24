@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAuth } from '@/lib/requireAuth';
+import { requireAuth, requireOwnAccount } from '@/lib/requireAuth';
 import { profileUpdateSchema } from '@/lib/validations/profile';
 
 async function loadProfile(userId: string) {
@@ -50,7 +50,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const [user, errorRes] = await requireAuth();
+  const [user, errorRes] = await requireOwnAccount();
   if (errorRes) return errorRes;
 
   const parsed = profileUpdateSchema.safeParse(await req.json().catch(() => null));

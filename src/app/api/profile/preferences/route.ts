@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { requireAuth } from '@/lib/requireAuth';
+import { requireAuth, requireOwnAccount } from '@/lib/requireAuth';
 import { preferencesUpdateSchema } from '@/lib/validations/profile';
 
 const select = {
@@ -29,7 +29,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const [user, errorRes] = await requireAuth();
+  const [user, errorRes] = await requireOwnAccount();
   if (errorRes) return errorRes;
 
   const parsed = preferencesUpdateSchema.safeParse(await req.json().catch(() => null));

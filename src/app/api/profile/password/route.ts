@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import * as bcrypt from 'bcrypt';
 import { prisma } from '@/lib/prisma';
-import { requireAuth } from '@/lib/requireAuth';
+import { requireOwnAccount } from '@/lib/requireAuth';
 import { setSessionCookie } from '@/lib/jwt';
 import { passwordChangeSchema } from '@/lib/validations/profile';
 
 export async function POST(req: Request) {
-  const [user, errorRes] = await requireAuth();
+  const [user, errorRes] = await requireOwnAccount();
   if (errorRes) return errorRes;
 
   const parsed = passwordChangeSchema.safeParse(await req.json().catch(() => null));

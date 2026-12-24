@@ -10,6 +10,8 @@ enum Role {
   ADMIN
   SALES
   VIEWER
+  DEMO // a shared public login: reads like a viewer, changes nothing, not even itself
+  PENDING // signed up, waiting for an admin: no access to anything
 }
 
 enum ContractStatus {

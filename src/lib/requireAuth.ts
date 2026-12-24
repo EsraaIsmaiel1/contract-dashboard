@@ -19,9 +19,20 @@ export async function requireAuth(): Promise<[AuthUser, null] | [null, NextRespo
   if (!user) {
     return [null, NextResponse.json({ message: 'Unauthorized' }, { status: 401 })];
   }
+  // The one gate every data route goes through, so a pending account can't read anything.
+  if (user.role === 'PENDING') {
+    return [null, forbiddenResponse('Your account is waiting for an admin to approve it')];
+  }
   return [user as AuthUser, null];
 }
 
 export function forbiddenResponse(message = 'Forbidden') {
   return NextResponse.json({ message }, { status: 403 });
+}
+
+/** For changes to your own account, which the shared demo login must not make. */
+export async function requireOwnAccount(): ReturnType<typeof requireAuth> {
+  const [user, errorRes] = await requireAuth();
+  if (user?.role === 'DEMO') return [null, forbiddenResponse('The demo account is read-only')];
+  return errorRes ? [null, errorRes] : [user, null];
 }

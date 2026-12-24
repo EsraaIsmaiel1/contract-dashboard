@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { requireAuth, forbiddenResponse } from '@/lib/requireAuth';
 import { contractUpdateSchema, dateOrderError } from '@/lib/validations/records';
 import { notify, notifyAdminsOfPending } from '@/lib/notify';
-import { canDeleteContract, contractPermissionError } from '@/lib/permissions';
+import { canEdit, canDeleteContract, contractPermissionError } from '@/lib/permissions';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -69,7 +69,7 @@ export async function GET(_req: Request, { params }: Params) {
 export async function PATCH(req: Request, { params }: Params) {
   const [user, errorRes] = await requireAuth();
   if (errorRes) return errorRes;
-  if (user.role === 'VIEWER') return forbiddenResponse();
+  if (!canEdit(user.role)) return forbiddenResponse();
 
   const { id } = await params;
   const parsed = contractUpdateSchema.safeParse(await req.json().catch(() => null));
@@ -158,7 +158,7 @@ export async function PATCH(req: Request, { params }: Params) {
 export async function DELETE(_req: Request, { params }: Params) {
   const [user, errorRes] = await requireAuth();
   if (errorRes) return errorRes;
-  if (user.role === 'VIEWER') return forbiddenResponse();
+  if (!canEdit(user.role)) return forbiddenResponse();
 
   const { id } = await params;
 

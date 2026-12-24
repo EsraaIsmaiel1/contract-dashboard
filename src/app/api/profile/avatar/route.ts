@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { del, put } from '@vercel/blob';
 import { prisma } from '@/lib/prisma';
-import { requireAuth } from '@/lib/requireAuth';
+import { requireOwnAccount } from '@/lib/requireAuth';
 import { imageExtension, MAX_AVATAR_BYTES } from '@/lib/imageType';
 
 const fail = (message: string, status = 400) => NextResponse.json({ message }, { status });
@@ -21,7 +21,7 @@ async function currentAvatar(userId: string) {
 }
 
 export async function POST(req: Request) {
-  const [user, errorRes] = await requireAuth();
+  const [user, errorRes] = await requireOwnAccount();
   if (errorRes) return errorRes;
   if (!configured()) return fail('Photo upload is not set up on this server', 503);
 
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE() {
-  const [user, errorRes] = await requireAuth();
+  const [user, errorRes] = await requireOwnAccount();
   if (errorRes) return errorRes;
 
   const previous = await currentAvatar(user.id);

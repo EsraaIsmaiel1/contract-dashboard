@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import * as bcrypt from 'bcrypt';
 import QRCode from 'qrcode';
 import { prisma } from '@/lib/prisma';
-import { requireAuth } from '@/lib/requireAuth';
+import { requireAuth, requireOwnAccount } from '@/lib/requireAuth';
 import { setSessionCookie } from '@/lib/jwt';
 import { consumeSecondFactor } from '@/lib/twoFactor';
 import { lockIfSpent, refundAttempt, reserveAttempt } from '@/lib/loginLockout';
@@ -24,8 +24,8 @@ async function body(req: Request) {
   };
 }
 
-async function loadUser() {
-  const [user, errorRes] = await requireAuth();
+async function loadUser(guard = requireOwnAccount) {
+  const [user, errorRes] = await guard();
   if (errorRes) return [null, errorRes] as const;
   return [await prisma.user.findUniqueOrThrow({ where: { id: user.id } }), null] as const;
 }
@@ -38,7 +38,7 @@ async function wrong(userId: string, message: string) {
 }
 
 export async function GET() {
-  const [user, errorRes] = await loadUser();
+  const [user, errorRes] = await loadUser(requireAuth);
   if (errorRes) return errorRes;
   return NextResponse.json({
     enabled: user.totpEnabled,
