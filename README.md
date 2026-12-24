@@ -2,6 +2,16 @@
 
 A contract management dashboard for sales teams. Track clients and contracts, move contracts through approval, and see revenue at a glance, with role-based access for **Admins**, **Sales** and **Viewers**.
 
+## Try the demo
+
+**<https://contract-dashboard-omega.vercel.app>**
+
+| Email              | Password    |
+| ------------------ | ----------- |
+| `demo@example.com` | `demo12345` |
+
+A shared, read-only account: you can browse the dashboard, contracts, clients and settings, but not change anything. The data is made up.
+
 ## Features
 
 | Area              | What works                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -11,10 +21,14 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 | **Clients**       | Paged list with server-side search and filters, create, edit, delete, client detail page with its contracts.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Contracts**     | List with search and status filter, create, edit, delete, detail page with an activity timeline.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | **Roles**         | `VIEWER` is read-only; `SALES` and `ADMIN` can create and edit. Only `ADMIN` can approve or reject a contract, or change or delete an approved one; `SALES` can delete only the contracts they created (all enforced in the API). New sign-ups are `PENDING` and can't see anything until an admin gives them a role on the **Users** page (the very first account becomes `ADMIN`). Setting someone back to `PENDING` removes their access. `DEMO` is for a login you share publicly: it reads like a viewer (every client and contract) and can't change anything, including its own password. |
+| **Navigation**    | Click a contract row or a client card to open its details page; the client's name on a contract links to the client.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Currency**      | One company-wide currency, set by an admin. Amounts are relabeled, not converted.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Expiry alerts** | A daily job notifies a contract's creator when an approved contract ends within 30 days.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Security**      | Optional two-factor login with an authenticator app and one-time recovery codes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | **Search**        | The top bar box finds contracts (by client or description) and clients (by name or contact) and links to them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **Notifications** | Bell menu in the top bar; you're notified when someone else changes the status of your contract. Clicking one opens its contract, and closing the menu marks them read.                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Profile**       | Edit name, email, phone, location and bio; your contract stats, achievements and recent activity.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **Settings**      | Account details and timezone, notification preferences, password change, appearance preferences, all saved per user.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Settings**      | Account details and timezone, notification preferences, password change, theme (light, dark or system) and date format, all saved per user. Profile photos are uploaded from the profile page.                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ### Not finished yet
 
@@ -101,11 +115,12 @@ npm run prisma:seed
 
 The seed creates demo users and sample clients and contracts:
 
-| Email              | Password   | Role  |
-| ------------------ | ---------- | ----- |
-| `admin@test.com`   | `admin123` | Admin |
-| `michael@test.com` | `sales123` | Sales |
-| `david@test.com`   | `sales123` | Sales |
+| Email              | Password    | Role  |
+| ------------------ | ----------- | ----- |
+| `admin@test.com`   | `admin123`  | Admin |
+| `michael@test.com` | `sales123`  | Sales |
+| `david@test.com`   | `sales123`  | Sales |
+| `demo@test.com`    | `demo12345` | Demo  |
 
 These are for local development only.
 
@@ -124,6 +139,7 @@ Open <http://localhost:3000> and sign in.
 3. Run the migrations against that database: `npx prisma migrate deploy`.
 4. For profile photos, connect a public [Vercel Blob](https://vercel.com/docs/vercel-blob) store to the project. Without one, upload says it isn't set up. The daily "contract ending soon" notice is the `ending-soon` schedule in `vercel.json`.
 5. Don't run the seed in production: its demo accounts have public passwords. Sign up instead; the first account on an empty database becomes the admin.
+6. For a public demo, sign up a second account, set it to **Demo (locked)** on the **Users** page, and keep only made-up data there: it can see every client and contract.
 
 `npm install` runs `prisma generate` (the `postinstall` script), so the build always has a current Prisma client.
 
