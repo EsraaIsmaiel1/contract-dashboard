@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Edit, Calendar, DollarSign, User, Clock } from 'lucide-react';
@@ -122,7 +123,12 @@ export function ContractDetailsPage() {
             </div>
             <div>
               <div className="text-sm text-gray-600 mb-1">Client</div>
-              <div className="font-medium text-gray-900">{contract.clientName}</div>
+              <Link
+                href={`/dashboard/clients/${contract.clientId}`}
+                className="font-medium text-indigo-600 hover:text-indigo-700"
+              >
+                {contract.clientName}
+              </Link>
             </div>
           </div>
 

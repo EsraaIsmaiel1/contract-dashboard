@@ -27,6 +27,7 @@ import { useFormatDate } from '@/lib/queries/profile';
 import { useState } from 'react';
 import { useClient, useUpdateClient } from '@/lib/queries/clients';
 import { useFormatCurrency } from '@/lib/queries/settings';
+import { clickThrough } from '@/lib/clickThrough';
 
 export function ClientDetailsPage() {
   const params = useParams();
@@ -251,7 +252,13 @@ export function ClientDetailsPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {clientContracts.map((contract) => (
-                      <tr key={contract.id} className="hover:bg-gray-50 transition-colors">
+                      <tr
+                        key={contract.id}
+                        className="hover:bg-gray-50 transition-colors cursor-pointer"
+                        onClick={clickThrough(() =>
+                          router.push(`/dashboard/contracts/${contract.id}`),
+                        )}
+                      >
                         <td className="px-5 py-3.5">
                           <span className="text-sm text-gray-600 line-clamp-1">
                             {contract.description}

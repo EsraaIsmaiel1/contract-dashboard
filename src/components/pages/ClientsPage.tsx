@@ -48,6 +48,7 @@ import {
   type ClientListItem,
 } from '@/lib/queries/clients';
 import { useFormatCurrency } from '@/lib/queries/settings';
+import { clickThrough } from '@/lib/clickThrough';
 
 export function ClientsPage() {
   const router = useRouter();
@@ -274,7 +275,8 @@ export function ClientsPage() {
           {pageClients.map((client) => (
             <div
               key={client.id}
-              className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow group"
+              className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow group cursor-pointer"
+              onClick={clickThrough(() => router.push(`/dashboard/clients/${client.id}`))}
             >
               <div className="flex items-start justify-between mb-4">
                 <button
@@ -311,7 +313,11 @@ export function ClientsPage() {
                       <MoreVertical className="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-48"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <DropdownMenuItem
                       onClick={() => router.push(`/dashboard/clients/${client.id}`)}
                       className="gap-2"
@@ -356,7 +362,6 @@ export function ClientsPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-indigo-600 hover:text-indigo-700 truncate"
-                      onClick={(e) => e.stopPropagation()}
                     >
                       {client.website.replace(/^https?:\/\//, '')}
                     </a>

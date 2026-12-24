@@ -22,6 +22,7 @@ import { useDashboardSummary } from '@/lib/queries/dashboard';
 import { useContracts } from '@/lib/queries/contracts';
 import { useFormatDate, useTimeZone } from '@/lib/queries/profile';
 import { useFormatCurrency } from '@/lib/queries/settings';
+import { clickThrough } from '@/lib/clickThrough';
 
 const STATUS_ROWS = [
   { key: 'approved', name: 'Approved', fill: 'var(--chart-2)' },
@@ -268,10 +269,10 @@ export function DashboardPage() {
                 <tr
                   key={contract.id}
                   className="hover:bg-gray-50 cursor-pointer"
-                  onClick={() => router.push(`/dashboard/contracts/${contract.id}`)}
+                  onClick={clickThrough(() => router.push(`/dashboard/contracts/${contract.id}`))}
                 >
                   <td className="px-6 py-4 whitespace-nowrap text-gray-700">
-                    {contract.clientName}
+                    <Link href={`/dashboard/contracts/${contract.id}`}>{contract.clientName}</Link>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
                     {formatCurrency(contract.value)}

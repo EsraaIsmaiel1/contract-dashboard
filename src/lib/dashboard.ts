@@ -18,7 +18,7 @@ export type DashboardSummary = {
   statusCounts: Record<ContractStatusKey, number>;
 };
 
-const MONTHS_SHOWN = 6;
+const MONTHS_SHOWN = 12;
 
 const monthKey = (d: Date) => `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
 

@@ -16,12 +16,18 @@ const c = (
 });
 
 describe('buildDashboardSummary', () => {
-  it('returns zeros and six empty months for no contracts', () => {
+  it('returns zeros and twelve empty months for no contracts', () => {
     const s = buildDashboardSummary([], NOW);
     expect(s.totalRevenue).toBe(0);
     expect(s.activeContracts).toBe(0);
     expect(s.monthlyGrowth).toBeNull();
     expect(s.revenueByMonth.map((m) => m.month)).toEqual([
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
       'Jul',
       'Aug',
       'Sep',
@@ -78,9 +84,20 @@ describe('buildDashboardSummary', () => {
     expect(s.totalRevenue).toBe(900);
   });
 
+  it('charts a contract that started earlier in the year', () => {
+    const s = buildDashboardSummary([c('APPROVED', 500, '2026-02-01')], NOW);
+    expect(s.revenueByMonth.find((m) => m.month === 'Feb')?.revenue).toBe(500);
+  });
+
   it('crosses the year boundary in January', () => {
     const s = buildDashboardSummary([c('APPROVED', 10, '2025-12-10')], new Date('2026-01-05Z'));
     expect(s.revenueByMonth.map((m) => m.month)).toEqual([
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
       'Aug',
       'Sep',
       'Oct',

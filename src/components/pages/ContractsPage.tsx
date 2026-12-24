@@ -19,6 +19,7 @@ import {
   type ContractStatus,
 } from '@/lib/queries/contracts';
 import { useFormatCurrency } from '@/lib/queries/settings';
+import { clickThrough } from '@/lib/clickThrough';
 
 export function ContractsPage() {
   const router = useRouter();
@@ -208,7 +209,11 @@ export function ContractsPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {paginatedContracts.map((contract) => (
-                  <tr key={contract.id} className="hover:bg-gray-50 transition-colors">
+                  <tr
+                    key={contract.id}
+                    className="hover:bg-gray-50 transition-colors cursor-pointer"
+                    onClick={clickThrough(() => handleViewContract(contract.id))}
+                  >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div>
                         <div className="font-medium text-gray-900">{contract.clientName}</div>
