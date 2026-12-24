@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { User, Bell, Lock, Palette, Mail, Smartphone } from 'lucide-react';
+import { User, Bell, Lock, Palette } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -157,84 +157,37 @@ function AccountTab({ profile, prefs }: { profile: Profile; prefs: Preferences }
 
 function NotificationsTab({ prefs }: { prefs: Preferences }) {
   const updatePreferences = useUpdatePreferences();
-  const [values, setValues] = useState({
-    emailNotifications: prefs.emailNotifications,
-    pushNotifications: prefs.pushNotifications,
-    contractUpdates: prefs.contractUpdates,
-    weeklyReport: prefs.weeklyReport,
-  });
-
-  const rows: {
-    key: keyof typeof values;
-    title: string;
-    description: string;
-    icon?: typeof Mail;
-  }[][] = [
-    [
-      {
-        key: 'emailNotifications',
-        title: 'Email Notifications',
-        description: 'Receive notifications via email',
-        icon: Mail,
-      },
-      {
-        key: 'pushNotifications',
-        title: 'Push Notifications',
-        description: 'Receive push notifications on your devices',
-        icon: Smartphone,
-      },
-    ],
-    [
-      {
-        key: 'contractUpdates',
-        title: 'Contract Updates',
-        description: 'Get notified when contracts are created or updated',
-      },
-      {
-        key: 'weeklyReport',
-        title: 'Weekly Report',
-        description: 'Receive a weekly summary of your contract activity',
-      },
-    ],
-  ];
+  const [contractUpdates, setContractUpdates] = useState(prefs.contractUpdates);
 
   const handleSave = () =>
-    updatePreferences.mutate(values, {
-      onSuccess: () => toast.success('Notification preferences updated'),
-      onError: (err) => toast.error(err.message),
-    });
+    updatePreferences.mutate(
+      { contractUpdates },
+      {
+        onSuccess: () => toast.success('Notification preferences updated'),
+        onError: (err) => toast.error(err.message),
+      },
+    );
 
   return (
     <>
       <SectionHeader
         title="Notification Preferences"
-        description="Manage how you receive notifications"
+        description="Choose what appears under the bell"
       />
-      <div className="space-y-6 max-w-2xl">
-        {rows.map((group, i) => (
-          <div key={i} className="space-y-6">
-            {i > 0 && <Separator />}
-            <h4 className="font-medium text-gray-900">{i === 0 ? 'Channels' : 'Activity'}</h4>
-            {group.map(({ key, title, description, icon: Icon }) => (
-              <div key={key} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  {Icon && <Icon className="w-5 h-5 text-gray-400" />}
-                  <div>
-                    <Label htmlFor={key} className="font-medium text-gray-900">
-                      {title}
-                    </Label>
-                    <div className="text-sm text-gray-600">{description}</div>
-                  </div>
-                </div>
-                <Switch
-                  id={key}
-                  checked={values[key]}
-                  onCheckedChange={(checked) => setValues((v) => ({ ...v, [key]: checked }))}
-                />
-              </div>
-            ))}
+      <div className="flex items-center justify-between max-w-2xl">
+        <div>
+          <Label htmlFor="contractUpdates" className="font-medium text-gray-900">
+            Contract Updates
+          </Label>
+          <div className="text-sm text-gray-600">
+            Get notified about changes to your contracts and ones ending soon
           </div>
-        ))}
+        </div>
+        <Switch
+          id="contractUpdates"
+          checked={contractUpdates}
+          onCheckedChange={setContractUpdates}
+        />
       </div>
       <div className="flex justify-end">
         <Button onClick={handleSave} disabled={updatePreferences.isPending}>

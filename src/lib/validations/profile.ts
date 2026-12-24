@@ -38,10 +38,7 @@ export const PREFERENCE_OPTIONS = {
 } as const;
 
 export const preferencesUpdateSchema = z.object({
-  emailNotifications: z.boolean().optional(),
-  pushNotifications: z.boolean().optional(),
   contractUpdates: z.boolean().optional(),
-  weeklyReport: z.boolean().optional(),
   theme: z.enum(PREFERENCE_OPTIONS.theme).optional(),
   dateFormat: z.enum(PREFERENCE_OPTIONS.dateFormat).optional(),
   timezone: z.string().refine(isValidTimeZone, 'Unknown timezone').optional(),

@@ -4,10 +4,7 @@ import { requireAuth, requireOwnAccount } from '@/lib/requireAuth';
 import { preferencesUpdateSchema } from '@/lib/validations/profile';
 
 const select = {
-  emailNotifications: true,
-  pushNotifications: true,
   contractUpdates: true,
-  weeklyReport: true,
   theme: true,
   dateFormat: true,
   timezone: true,

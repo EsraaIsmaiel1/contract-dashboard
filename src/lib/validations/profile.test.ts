@@ -20,11 +20,11 @@ describe('profileUpdateSchema', () => {
 
 describe('preferencesUpdateSchema', () => {
   it('accepts known values and rejects unknown ones', () => {
-    expect(preferencesUpdateSchema.safeParse({ theme: 'dark', weeklyReport: true }).success).toBe(
-      true,
-    );
+    expect(
+      preferencesUpdateSchema.safeParse({ theme: 'dark', contractUpdates: true }).success,
+    ).toBe(true);
     expect(preferencesUpdateSchema.safeParse({ theme: 'neon' }).success).toBe(false);
-    expect(preferencesUpdateSchema.safeParse({ weeklyReport: 'yes' }).success).toBe(false);
+    expect(preferencesUpdateSchema.safeParse({ contractUpdates: 'yes' }).success).toBe(false);
   });
 });
 
@@ -56,5 +56,12 @@ describe('timezone preference', () => {
 describe('language', () => {
   it('is no longer a preference anyone can save', () => {
     expect(preferencesUpdateSchema.parse({ language: 'fr' })).toEqual({});
+  });
+});
+
+describe('channel switches', () => {
+  it('are no longer preferences anyone can save', () => {
+    const old = { emailNotifications: true, pushNotifications: true, weeklyReport: true };
+    expect(preferencesUpdateSchema.parse(old)).toEqual({});
   });
 });

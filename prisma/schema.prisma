@@ -108,10 +108,10 @@ model ContractActivity {
 
 model UserPreference {
   id                 String  @id @default(uuid())
-  emailNotifications Boolean @default(true)
-  pushNotifications  Boolean @default(true)
+  emailNotifications Boolean @default(true) // unused: nothing is emailed or pushed
+  pushNotifications  Boolean @default(true) // unused: nothing is emailed or pushed
   contractUpdates    Boolean @default(true)
-  weeklyReport       Boolean @default(false)
+  weeklyReport       Boolean @default(false) // unused: nothing is emailed or pushed
   theme              String  @default("light")
   language           String  @default("en") // unused: the app is English only
   dateFormat         String  @default("mdy")
