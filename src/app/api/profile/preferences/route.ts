@@ -9,7 +9,6 @@ const select = {
   contractUpdates: true,
   weeklyReport: true,
   theme: true,
-  language: true,
   dateFormat: true,
   timezone: true,
 } as const;

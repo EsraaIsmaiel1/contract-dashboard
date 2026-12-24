@@ -34,7 +34,6 @@ export function isValidTimeZone(value: string) {
 
 export const PREFERENCE_OPTIONS = {
   theme: ['light', 'dark', 'system'],
-  language: ['en', 'es', 'fr', 'de'],
   dateFormat: ['mdy', 'dmy', 'ymd'],
 } as const;
 
@@ -44,7 +43,6 @@ export const preferencesUpdateSchema = z.object({
   contractUpdates: z.boolean().optional(),
   weeklyReport: z.boolean().optional(),
   theme: z.enum(PREFERENCE_OPTIONS.theme).optional(),
-  language: z.enum(PREFERENCE_OPTIONS.language).optional(),
   dateFormat: z.enum(PREFERENCE_OPTIONS.dateFormat).optional(),
   timezone: z.string().refine(isValidTimeZone, 'Unknown timezone').optional(),
 });

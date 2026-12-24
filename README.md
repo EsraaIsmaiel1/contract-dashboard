@@ -18,7 +18,7 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 
 ### Not finished yet
 
-- No emails or push notifications are sent, and there is no translation. The language and channel settings are saved but unused.
+- No emails or push notifications are sent, and there is no translation. The app is English only, and the channel settings are saved but unused.
 - **Password reset emails** are not sent, so in production users can't reset a forgotten password yet. In development the reset link is printed to the server log; in production it is never logged.
 - No contract file attachments, export, and no inviting or deleting users.
 

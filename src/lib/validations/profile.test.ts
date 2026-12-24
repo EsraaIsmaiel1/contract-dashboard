@@ -52,3 +52,9 @@ describe('timezone preference', () => {
     expect(preferencesUpdateSchema.safeParse({ timezone: 'Mars/Olympus' }).success).toBe(false);
   });
 });
+
+describe('language', () => {
+  it('is no longer a preference anyone can save', () => {
+    expect(preferencesUpdateSchema.parse({ language: 'fr' })).toEqual({});
+  });
+});

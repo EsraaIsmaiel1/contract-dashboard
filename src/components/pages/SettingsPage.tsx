@@ -360,7 +360,6 @@ function AppearanceTab({ prefs }: { prefs: Preferences }) {
   const updatePreferences = useUpdatePreferences();
   const [values, setValues] = useState({
     theme: prefs.theme,
-    language: prefs.language,
     dateFormat: prefs.dateFormat,
   });
   const set =
@@ -384,13 +383,6 @@ function AppearanceTab({ prefs }: { prefs: Preferences }) {
           value={values.theme}
           onChange={set('theme')}
           options={{ light: 'Light', dark: 'Dark', system: 'System' }}
-        />
-        <PreferenceSelect
-          id="language"
-          label="Language"
-          value={values.language}
-          onChange={set('language')}
-          options={{ en: 'English', es: 'Spanish', fr: 'French', de: 'German' }}
         />
         <PreferenceSelect
           id="dateFormat"

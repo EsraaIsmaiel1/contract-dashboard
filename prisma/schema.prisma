@@ -113,7 +113,7 @@ model UserPreference {
   contractUpdates    Boolean @default(true)
   weeklyReport       Boolean @default(false)
   theme              String  @default("light")
-  language           String  @default("en")
+  language           String  @default("en") // unused: the app is English only
   dateFormat         String  @default("mdy")
   currency           String  @default("usd") // unused: the currency is company-wide, see AppSetting
   timezone           String  @default("auto")
