@@ -99,7 +99,11 @@ export async function PATCH(req: Request, { params }: Params) {
 
   const update = prisma.contract.update({
     where: { id, status: existing.status },
-    data: parsed.data,
+    // A new end date deserves a new "ending soon" notice.
+    data:
+      endDate && endDate.getTime() !== existing.endDate.getTime()
+        ? { ...parsed.data, endingSoonNotifiedAt: null }
+        : parsed.data,
     include: {
       client: { select: { name: true } },
       createdBy: { select: { name: true } },

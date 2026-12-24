@@ -47,6 +47,7 @@ import {
   useDeleteClient,
   type ClientListItem,
 } from '@/lib/queries/clients';
+import { useFormatCurrency } from '@/lib/queries/settings';
 
 export function ClientsPage() {
   const router = useRouter();
@@ -98,12 +99,8 @@ export function ClientsPage() {
 
   const industries = clientsResponse?.industries ?? [];
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(value);
+  const money = useFormatCurrency();
+  const formatCurrency = (value: number) => money(value, { minimumFractionDigits: 0 });
 
   const handleAddClient = (data: ClientFormData) => {
     createMutation.mutate(data);

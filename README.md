@@ -18,10 +18,15 @@ A contract management dashboard for sales teams. Track clients and contracts, mo
 
 ### Not finished yet
 
-- Only the **date format**, **timezone** and **contract updates** preferences are used. No emails or push notifications are sent, and there is no dark mode or translation. Currency is not applied because contract values are stored without a currency.
-- No two-factor authentication or avatar upload.
+- No emails or push notifications are sent, and there is no translation. The language and channel settings are saved but unused.
 - **Password reset emails** are not sent, so in production users can't reset a forgotten password yet. In development the reset link is printed to the server log; in production it is never logged.
-- Notifications are only created when someone changes the status of a contract you created.
+- No contract file attachments, export, or inviting and removing users.
+
+**Locked out of two-factor?** If someone loses both their phone and their recovery codes, turn it off for them in the database:
+
+```sql
+UPDATE "User" SET "totpEnabled" = false, "totpSecret" = NULL, "totpLastStep" = NULL, "recoveryCodes" = '{}' WHERE email = 'person@example.com';
+```
 
 ## Brand
 
@@ -117,7 +122,8 @@ Open <http://localhost:3000> and sign in.
 1. Create a hosted PostgreSQL database and set `DATABASE_URL` in the host's environment variables.
 2. Set `JWT_SECRET` to a new long random string (not the one in your local `.env`). Sign-in fails with `JWT_SECRET is not set` if it's missing.
 3. Run the migrations against that database: `npx prisma migrate deploy`.
-4. Don't run the seed in production: its demo accounts have public passwords. Sign up instead; the first account on an empty database becomes the admin.
+4. For profile photos, connect a public [Vercel Blob](https://vercel.com/docs/vercel-blob) store to the project. Without one, upload says it isn't set up. The daily "contract ending soon" notice is the `ending-soon` schedule in `vercel.json`.
+5. Don't run the seed in production: its demo accounts have public passwords. Sign up instead; the first account on an empty database becomes the admin.
 
 `npm install` runs `prisma generate` (the `postinstall` script), so the build always has a current Prisma client.
 

@@ -47,41 +47,94 @@
   --sidebar-ring: #6366f1;
 }
 
+/*
+ * Dark mode redefines the palette the pages already use (bg-gray-50, text-gray-900, the status
+ * tints), so no page needs its own dark: classes. `white` is left alone: it is the text on
+ * colored buttons. Only white *surfaces* are darkened, at the end of this block.
+ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.145 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.145 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.396 0.141 25.723);
-  --destructive-foreground: oklch(0.637 0.237 25.331);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --font-weight-medium: 500;
-  --font-weight-normal: 400;
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  color-scheme: dark;
+
+  --color-gray-50: #111827;
+  --color-gray-100: #1f2937;
+  --color-gray-200: #374151;
+  --color-gray-300: #4b5563;
+  --color-gray-400: #8b94a3;
+  --color-gray-500: #9ca3af;
+  --color-gray-600: #cbd2dc;
+  --color-gray-700: #d8dde5;
+  --color-gray-800: #e5e7eb;
+  --color-gray-900: #f3f4f6;
+
+  --color-indigo-50: #1e1b4b;
+  --color-indigo-100: #312e81;
+  --color-indigo-700: #818cf8;
+  --color-red-50: #450a0a;
+  --color-red-100: #5f1414;
+  --color-red-200: #7f1d1d;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-green-50: #052e16;
+  --color-green-100: #14432a;
+  --color-green-200: #166534;
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+  --color-amber-50: #3b2206;
+  --color-amber-100: #54300a;
+  --color-amber-200: #92400e;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-blue-50: #172554;
+  --color-blue-100: #1e3a5f;
+  --color-blue-700: #93c5fd;
+  --color-blue-800: #bfdbfe;
+  --color-purple-50: #2e1065;
+  --color-purple-100: #3b1d63;
+  --color-purple-700: #d8b4fe;
+  --color-purple-800: #e9d5ff;
+
+  --background: #0b1120;
+  --foreground: #f3f4f6;
+  --card: #172033;
+  --card-foreground: #f3f4f6;
+  --popover: #172033;
+  --popover-foreground: #f3f4f6;
+  --secondary: #1e1b4b;
+  --secondary-foreground: #c7d2fe;
+  --muted: #1f2937;
+  --muted-foreground: #9ca3af;
+  --accent: #1f2937;
+  --accent-foreground: #f3f4f6;
+  --border: #374151;
+  --input: #4b5563;
+  --input-background: #111827;
+  --switch-background: #4b5563;
+  --sidebar: #172033;
+  --sidebar-foreground: #f3f4f6;
+  --sidebar-accent: #1e1b4b;
+  --sidebar-accent-foreground: #c7d2fe;
+  --sidebar-border: #374151;
+
+  .bg-white {
+    background-color: var(--card);
+  }
+
+  .bg-white.hover\:bg-gray-50:hover {
+    background-color: var(--muted);
+  }
+
+  /* The lighter -700 shades above are for text; under white button labels they stay dark. */
+  .hover\:bg-indigo-700:hover {
+    background-color: #4338ca;
+  }
+  .hover\:bg-red-700:hover {
+    background-color: #b91c1c;
+  }
+
+  /* Links and the active nav item: indigo-600 is too dim on dark surfaces. */
+  .text-indigo-600 {
+    color: #a5b4fc;
+  }
 }
 
 @theme inline {

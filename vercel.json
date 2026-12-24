@@ -4,5 +4,16 @@
     "deploymentEnabled": {
       "dev": false
     }
+  },
+  "functions": {
+    "src/app/api/schedules/ending-soon/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "ending-soon": {
+      "schedule": "0 6 * * *",
+      "function": "api/schedules/ending-soon"
+    }
   }
 }

@@ -11,13 +11,17 @@ import { queryKeys } from './query-keys';
 
 // --- Fetchers (pure async functions, easy to test and reuse) ---
 
-export type LoginInput = { email: string; password: string };
+export type LoginInput = { email: string; password: string; code?: string };
+
+/** The password was right, but this account also needs a code from an authenticator app. */
+export class TwoFactorRequiredError extends Error {}
 
 export type User = {
   id: string;
   name: string | null;
   email: string;
   role: string;
+  avatarUrl?: string | null;
 };
 
 async function loginFetcher(input: LoginInput): Promise<User> {
@@ -28,7 +32,12 @@ async function loginFetcher(input: LoginInput): Promise<User> {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error((data as { message?: string }).message ?? 'Login failed');
+    const { message, twoFactorRequired } = data as {
+      message?: string;
+      twoFactorRequired?: boolean;
+    };
+    if (twoFactorRequired) throw new TwoFactorRequiredError(message);
+    throw new Error(message ?? 'Login failed');
   }
   return res.json();
 }

@@ -19,23 +19,18 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import { AvatarUpload } from '@/components/AvatarUpload';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
 import { EmptyState } from '@/components/EmptyState';
 import { toast } from 'sonner';
 import { useProfile, useTimeZone, useUpdateProfile, type Profile } from '@/lib/queries/profile';
+import { useFormatCurrency } from '@/lib/queries/settings';
 
 type ProfileForm = Pick<Profile, 'name' | 'email'> & {
   phone: string;
   location: string;
   bio: string;
 };
-
-const formatCurrency = (value: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-  }).format(value);
 
 const formatDateTime = (dateString: string, timeZone?: string) =>
   new Date(dateString).toLocaleDateString('en-US', {
@@ -66,6 +61,8 @@ export function ProfilePage() {
   const updateProfile = useUpdateProfile();
   const [form, setForm] = useState<ProfileForm | null>(null);
   const timeZone = useTimeZone();
+  const money = useFormatCurrency();
+  const formatCurrency = (value: number) => money(value, { minimumFractionDigits: 0 });
 
   const header = (
     <div>
@@ -180,9 +177,7 @@ export function ProfilePage() {
           <div className="bg-white border border-gray-200 rounded-xl p-6">
             <div className="flex items-start justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 bg-indigo-600 rounded-full flex items-center justify-center text-white text-2xl font-semibold">
-                  {initials(profile.name)}
-                </div>
+                <AvatarUpload avatarUrl={profile.avatarUrl} initials={initials(profile.name)} />
                 <div>
                   <h2 className="text-xl font-semibold text-gray-900">{profile.name}</h2>
                   <Badge className={`mt-1 ${roleBadgeColor[profile.role]}`}>

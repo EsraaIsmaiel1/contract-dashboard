@@ -18,6 +18,7 @@ import {
   type ContractListItem,
   type ContractStatus,
 } from '@/lib/queries/contracts';
+import { useFormatCurrency } from '@/lib/queries/settings';
 
 export function ContractsPage() {
   const router = useRouter();
@@ -60,12 +61,8 @@ export function ContractsPage() {
     onError: (err) => toast.error(err.message),
   });
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(value);
+  const money = useFormatCurrency();
+  const formatCurrency = (value: number) => money(value, { minimumFractionDigits: 0 });
 
   const formatDate = useFormatDate();
   const handleCreateContract = (data: ContractFormData) => {

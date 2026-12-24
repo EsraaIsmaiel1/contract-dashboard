@@ -13,6 +13,7 @@ export type Profile = {
   phone: string | null;
   location: string | null;
   bio: string | null;
+  avatarUrl: string | null;
   createdAt: string;
   stats: { contractsCreated: number; approvedContracts: number; totalValue: number };
   activities: {

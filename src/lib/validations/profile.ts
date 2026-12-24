@@ -36,7 +36,6 @@ export const PREFERENCE_OPTIONS = {
   theme: ['light', 'dark', 'system'],
   language: ['en', 'es', 'fr', 'de'],
   dateFormat: ['mdy', 'dmy', 'ymd'],
-  currency: ['usd', 'eur', 'gbp', 'jpy'],
 } as const;
 
 export const preferencesUpdateSchema = z.object({
@@ -47,7 +46,6 @@ export const preferencesUpdateSchema = z.object({
   theme: z.enum(PREFERENCE_OPTIONS.theme).optional(),
   language: z.enum(PREFERENCE_OPTIONS.language).optional(),
   dateFormat: z.enum(PREFERENCE_OPTIONS.dateFormat).optional(),
-  currency: z.enum(PREFERENCE_OPTIONS.currency).optional(),
   timezone: z.string().refine(isValidTimeZone, 'Unknown timezone').optional(),
 });
 

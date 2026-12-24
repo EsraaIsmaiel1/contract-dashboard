@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useClientOptions } from '@/lib/queries/clients';
 import { useCurrentUser } from '@/lib/queries/auth';
+import { useSettings } from '@/lib/queries/settings';
+import { currencySymbol } from '@/lib/currency';
 
 export type ContractStatus = 'approved' | 'pending' | 'rejected' | 'draft';
 
@@ -43,6 +45,7 @@ export function ContractModal({
   const [formData, setFormData] = useState<ContractFormData>(initialData || emptyForm);
   const { data: clients = [] } = useClientOptions();
   const { data: currentUser } = useCurrentUser();
+  const { data: settings } = useSettings();
   const [wasOpen, setWasOpen] = useState(isOpen);
 
   // Reset the form only when the modal opens, so a refetch of initialData can't wipe edits.
@@ -114,7 +117,9 @@ export function ContractModal({
                 Contract Value *
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-2 text-gray-500">$</span>
+                <span className="absolute left-4 top-2 text-gray-500">
+                  {settings && currencySymbol(settings.currency)}
+                </span>
                 <input
                   type="number"
                   min="0.01"

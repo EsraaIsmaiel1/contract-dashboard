@@ -11,7 +11,6 @@ const select = {
   theme: true,
   language: true,
   dateFormat: true,
-  currency: true,
   timezone: true,
 } as const;
 

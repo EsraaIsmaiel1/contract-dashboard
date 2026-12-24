@@ -37,6 +37,12 @@ model User {
   tokenVersion Int       @default(0)
   failedLogins Int       @default(0)
   lockedUntil  DateTime?
+  avatarUrl    String?
+  // Two-factor sign-in. The secret is set during setup and only counts once totpEnabled is true.
+  totpSecret    String?
+  totpEnabled   Boolean  @default(false)
+  totpLastStep  Int? // last accepted time step, so a code cannot be replayed
+  recoveryCodes String[] @default([]) // sha256 hashes, each removed when used
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -70,6 +76,8 @@ model Contract {
   startDate   DateTime
   endDate     DateTime
   description String
+  // Set once the owner has been told this contract ends soon; cleared when endDate changes.
+  endingSoonNotifiedAt DateTime?
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 
@@ -105,7 +113,7 @@ model UserPreference {
   theme              String  @default("light")
   language           String  @default("en")
   dateFormat         String  @default("mdy")
-  currency           String  @default("usd")
+  currency           String  @default("usd") // unused: the currency is company-wide, see AppSetting
   timezone           String  @default("auto")
 
   userId String @unique
@@ -135,4 +143,10 @@ model Notification {
   // The contract it is about. Null for older rows, and after that contract is deleted.
   contractId String?
   contract   Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+}
+
+// Company-wide settings: a single row with id 1.
+model AppSetting {
+  id       Int    @id @default(1)
+  currency String @default("usd")
 }

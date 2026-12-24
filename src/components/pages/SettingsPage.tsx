@@ -15,6 +15,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { TwoFactorSettings } from '@/components/TwoFactorSettings';
+import { CURRENCIES, type Currency } from '@/lib/currency';
+import { useSettings, useUpdateSettings } from '@/lib/queries/settings';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
 import { timeZoneOptions } from '@/lib/formatDate';
 import { EmptyState } from '@/components/EmptyState';
@@ -269,7 +272,10 @@ function SecurityTab() {
 
   return (
     <>
-      <SectionHeader title="Security Settings" description="Change the password you sign in with" />
+      <SectionHeader
+        title="Security Settings"
+        description="Change your password and protect your sign-in"
+      />
       <form onSubmit={handleSubmit} className="space-y-4 max-w-2xl">
         <div className="space-y-2">
           <Label htmlFor="currentPassword">Current Password</Label>
@@ -309,13 +315,53 @@ function SecurityTab() {
   );
 }
 
+function CompanyCurrency() {
+  const { data } = useSettings();
+  const update = useUpdateSettings();
+
+  return (
+    <>
+      <Separator />
+      <div className="space-y-2 max-w-2xl">
+        <Label htmlFor="currency">Company currency</Label>
+        <Select
+          value={data?.currency ?? ''}
+          disabled={!data || update.isPending}
+          onValueChange={(currency) =>
+            update.mutate(
+              { currency: currency as Currency },
+              {
+                onSuccess: () => toast.success('Company currency saved'),
+                onError: (err) => toast.error(err.message),
+              },
+            )
+          }
+        >
+          <SelectTrigger id="currency">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(CURRENCIES).map(([value, text]) => (
+              <SelectItem key={value} value={value}>
+                {text}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-sm text-gray-600">
+          Applies to everyone as soon as you pick it. Amounts are relabeled, not converted.
+        </p>
+      </div>
+    </>
+  );
+}
+
 function AppearanceTab({ prefs }: { prefs: Preferences }) {
   const updatePreferences = useUpdatePreferences();
   const [values, setValues] = useState({
     theme: prefs.theme,
     language: prefs.language,
     dateFormat: prefs.dateFormat,
-    currency: prefs.currency,
   });
   const set =
     <K extends keyof typeof values>(key: K) =>
@@ -352,13 +398,6 @@ function AppearanceTab({ prefs }: { prefs: Preferences }) {
           value={values.dateFormat}
           onChange={set('dateFormat')}
           options={{ mdy: 'MM/DD/YYYY', dmy: 'DD/MM/YYYY', ymd: 'YYYY-MM-DD' }}
-        />
-        <PreferenceSelect
-          id="currency"
-          label="Currency"
-          value={values.currency}
-          onChange={set('currency')}
-          options={{ usd: 'USD ($)', eur: 'EUR (€)', gbp: 'GBP (£)', jpy: 'JPY (¥)' }}
         />
       </div>
       <div className="flex justify-end">
@@ -444,9 +483,12 @@ export function SettingsPage() {
           </TabsContent>
           <TabsContent value="security" className="p-6 space-y-6">
             <SecurityTab />
+            <Separator />
+            <TwoFactorSettings />
           </TabsContent>
           <TabsContent value="appearance" className="p-6 space-y-6">
             <AppearanceTab prefs={prefs} />
+            {profileQuery.data.role === 'admin' && <CompanyCurrency />}
           </TabsContent>
         </Tabs>
       </div>

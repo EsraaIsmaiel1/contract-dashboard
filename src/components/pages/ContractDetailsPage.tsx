@@ -11,6 +11,7 @@ import { canEdit as canEditRole } from '@/lib/permissions';
 import { useFormatDate } from '@/lib/queries/profile';
 import { useContract, useUpdateContract } from '@/lib/queries/contracts';
 import { useCurrentUser } from '@/lib/queries/auth';
+import { useFormatCurrency } from '@/lib/queries/settings';
 
 export function ContractDetailsPage() {
   const params = useParams();
@@ -25,6 +26,8 @@ export function ContractDetailsPage() {
     onSuccess: () => toast.success('Contract updated successfully'),
     onError: (err) => toast.error(err.message),
   });
+
+  const money = useFormatCurrency();
 
   if (isLoading) {
     return (
@@ -50,12 +53,7 @@ export function ContractDetailsPage() {
     );
   }
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(value);
+  const formatCurrency = (value: number) => money(value, { minimumFractionDigits: 0 });
 
   const formatTimeAgo = (timestamp: string) => {
     const date = new Date(timestamp);

@@ -26,6 +26,7 @@ import { useCurrentUser } from '@/lib/queries/auth';
 import { useFormatDate } from '@/lib/queries/profile';
 import { useState } from 'react';
 import { useClient, useUpdateClient } from '@/lib/queries/clients';
+import { useFormatCurrency } from '@/lib/queries/settings';
 
 export function ClientDetailsPage() {
   const params = useParams();
@@ -40,6 +41,8 @@ export function ClientDetailsPage() {
     onSuccess: () => toast.success('Client updated successfully'),
     onError: (err) => toast.error(err.message),
   });
+
+  const money = useFormatCurrency();
 
   if (isLoading) {
     return (
@@ -64,12 +67,7 @@ export function ClientDetailsPage() {
 
   const clientContracts = client.contracts ?? [];
 
-  const formatCurrency = (value: number) =>
-    new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(value);
+  const formatCurrency = (value: number) => money(value, { minimumFractionDigits: 0 });
 
   const handleEditSubmit = (data: ClientFormData) => {
     updateMutation.mutate({ id: client.id, data });

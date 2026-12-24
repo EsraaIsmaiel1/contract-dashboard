@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Bell, ChevronDown, User, Settings, LogOut } from 'lucide-react';
 import { useCurrentUser, useLogoutMutation } from '@/lib/queries/auth';
 import { useMarkNotificationsRead, useNotifications } from '@/lib/queries/notifications';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GlobalSearch } from '@/components/layout/GlobalSearch';
 import { cn } from '@/components/ui/utils';
 import { formatDistanceToNow } from 'date-fns';
@@ -136,9 +137,12 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
             onClick={() => setShowUserMenu(!showUserMenu)}
             className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors"
           >
-            <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
-              <span className="text-sm text-white font-medium">{avatar}</span>
-            </div>
+            <Avatar className="size-8">
+              <AvatarImage src={user?.avatarUrl ?? undefined} alt="" className="object-cover" />
+              <AvatarFallback className="bg-indigo-600 text-sm text-white font-medium">
+                {avatar}
+              </AvatarFallback>
+            </Avatar>
             <div className="hidden md:block text-left">
               <div className="text-sm font-medium text-gray-900">{user?.name ?? 'Loading...'}</div>
               <div className="text-xs text-gray-500 capitalize">{user?.role?.toLowerCase()}</div>

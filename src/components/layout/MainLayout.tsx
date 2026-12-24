@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCurrentUser } from '@/lib/queries/auth';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
+import { ThemeSync } from '@/components/ThemeSync';
 
 type MainLayoutProps = {
   children: ReactNode;
@@ -22,6 +23,7 @@ export function MainLayout({ children }: MainLayoutProps) {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <ThemeSync />
       <Sidebar
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}

@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { useDashboardSummary } from '@/lib/queries/dashboard';
 import { useContracts } from '@/lib/queries/contracts';
 import { useFormatDate, useTimeZone } from '@/lib/queries/profile';
+import { useFormatCurrency } from '@/lib/queries/settings';
 
 const STATUS_ROWS = [
   { key: 'approved', name: 'Approved', fill: 'var(--chart-2)' },
@@ -29,25 +30,14 @@ const STATUS_ROWS = [
   { key: 'draft', name: 'Draft', fill: 'var(--chart-5)' },
 ] as const;
 
-const compactCurrency = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  notation: 'compact',
-});
-
 export function DashboardPage() {
   const router = useRouter();
   const summaryQuery = useDashboardSummary();
   const { data: recent } = useContracts({ pageSize: 5 });
   const recentContracts = recent?.data ?? [];
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-    }).format(value);
-  };
+  const money = useFormatCurrency();
+  const formatCurrency = (value: number) => money(value, { minimumFractionDigits: 0 });
 
   const formatDate = useFormatDate();
 
@@ -172,19 +162,19 @@ export function DashboardPage() {
           <h2 className="text-lg font-semibold text-gray-900 mb-6">Revenue Overview</h2>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={summary.revenueByMonth}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-              <XAxis dataKey="month" stroke="#9ca3af" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="month" stroke="var(--muted-foreground)" />
               <YAxis
-                stroke="#9ca3af"
+                stroke="var(--muted-foreground)"
                 allowDecimals={false}
                 domain={[0, (max: number) => Math.max(max, 1000)]}
-                tickFormatter={(value: number) => compactCurrency.format(value)}
+                tickFormatter={(value: number) => money(value, { notation: 'compact' })}
               />
               <Tooltip
                 formatter={(value) => formatCurrency(Number(value ?? 0))}
                 contentStyle={{
-                  backgroundColor: 'white',
-                  border: '1px solid #e5e7eb',
+                  backgroundColor: 'var(--popover)',
+                  border: '1px solid var(--border)',
                   borderRadius: '8px',
                 }}
               />

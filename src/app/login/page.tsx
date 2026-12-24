@@ -5,17 +5,22 @@ import { useRouter } from 'next/navigation';
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
-import { useLoginMutation } from '@/lib/queries/auth';
+import { TwoFactorRequiredError, useLoginMutation } from '@/lib/queries/auth';
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [code, setCode] = useState('');
+  const [needsCode, setNeedsCode] = useState(false);
 
   const [validationError, setValidationError] = useState('');
   const loginMutation = useLoginMutation({
     onSuccess: () => router.push('/dashboard'),
+    onError: (err) => {
+      if (err instanceof TwoFactorRequiredError) setNeedsCode(true);
+    },
   });
 
   const error = validationError || loginMutation.error?.message || '';
@@ -27,7 +32,7 @@ export default function LoginPage() {
       setValidationError('Please enter both email and password');
       return;
     }
-    loginMutation.mutate({ email, password });
+    loginMutation.mutate({ email, password, code: needsCode ? code : undefined });
   }
 
   return (
@@ -99,6 +104,23 @@ export default function LoginPage() {
                 </button>
               </div>
             </div>
+
+            {needsCode && (
+              <div>
+                <label htmlFor="code" className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Authentication code
+                </label>
+                <input
+                  id="code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  autoComplete="one-time-code"
+                  autoFocus
+                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
+                  placeholder="6-digit code or recovery code"
+                />
+              </div>
+            )}
 
             <div className="flex items-center">
               <label className="flex items-center gap-2 cursor-pointer">

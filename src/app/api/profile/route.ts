@@ -15,6 +15,7 @@ async function loadProfile(userId: string) {
         phone: true,
         location: true,
         bio: true,
+        avatarUrl: true,
         createdAt: true,
       },
     }),
