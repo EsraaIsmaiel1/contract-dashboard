@@ -201,8 +201,9 @@ export function DashboardPage() {
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={({ name, value }) => `${name}: ${value}`}
-                outerRadius={80}
+                // Count only: the names are in the legend below, and long labels get clipped.
+                label={({ value }) => value}
+                outerRadius="60%"
                 dataKey="value"
               >
                 {statusData
