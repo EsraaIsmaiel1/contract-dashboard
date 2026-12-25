@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="ContractFlow: clients, contracts and revenue in one place" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="1200" height="300" rx="16" fill="#4f46e5"/>
+  <g fill="#4338ca">
+    <circle cx="1080" cy="40" r="170"/>
+    <circle cx="1180" cy="290" r="110"/>
+  </g>
+  <rect x="90" y="96" width="108" height="108" rx="24" fill="#fff"/>
+  <g fill="none" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M122 121h29l23 23v35a7 7 0 0 1-7 7h-45a7 7 0 0 1-7-7v-51a7 7 0 0 1 7-7z"/>
+    <path d="M150 122v23h23M129 154h31M129 169h31"/>
+  </g>
+  <text x="232" y="150" font-size="68" font-weight="700" fill="#fff">ContractFlow</text>
+  <text x="235" y="194" font-size="27" fill="#eef2ff">Clients, contracts and revenue in one place</text>
+</svg>
