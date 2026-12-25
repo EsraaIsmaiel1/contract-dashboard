@@ -401,7 +401,7 @@ export function SettingsPage() {
       {header}
       <div className="bg-white border border-gray-200 rounded-xl">
         <Tabs defaultValue="account" className="w-full">
-          <TabsList className="w-full justify-start rounded-none border-b border-gray-200 bg-transparent p-0 h-auto">
+          <TabsList className="w-full justify-start rounded-none border-b border-gray-200 bg-transparent p-0 h-auto overflow-x-auto">
             <TabsTrigger value="account" className={tabClass}>
               <User className="w-4 h-4 mr-2" />
               Account

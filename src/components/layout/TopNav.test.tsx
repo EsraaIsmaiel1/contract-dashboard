@@ -5,7 +5,10 @@ import { TopNav } from './TopNav';
 
 const markRead = vi.hoisted(() => vi.fn());
 const note = vi.hoisted(() => ({ read: false, createdAt: '2026-01-01T00:00:00Z' }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => '/dashboard',
+}));
 vi.mock('./GlobalSearch', () => ({ GlobalSearch: () => null }));
 vi.mock('@/lib/queries/auth', () => ({
   useCurrentUser: () => ({ data: null }),
@@ -32,5 +35,21 @@ describe('TopNav notifications', () => {
     await userEvent.click(link);
     expect(markRead).toHaveBeenCalled();
     expect(screen.queryByText('An older notice')).not.toBeInTheDocument();
+  });
+});
+
+describe('TopNav phone menu', () => {
+  it('opens a drawer with the pages and closes it when one is picked', async () => {
+    render(<TopNav sidebarCollapsed={false} />);
+    expect(screen.queryByRole('link', { name: 'Contracts' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    const link = screen.getByRole('link', { name: 'Contracts' });
+    expect(link).toHaveAttribute('href', '/dashboard/contracts');
+
+    // jsdom can't navigate; only the closing matters here.
+    window.addEventListener('click', (e) => e.preventDefault(), { once: true });
+    await userEvent.click(link);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

@@ -31,7 +31,7 @@ export function MainLayout({ children }: MainLayoutProps) {
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
       />
-      <div className={`transition-all duration-300 ${sidebarCollapsed ? 'ml-20' : 'ml-64'}`}>
+      <div className={`transition-all duration-300 ${sidebarCollapsed ? 'md:ml-20' : 'md:ml-64'}`}>
         <TopNav sidebarCollapsed={sidebarCollapsed} />
         <main className="pt-16">{children}</main>
       </div>

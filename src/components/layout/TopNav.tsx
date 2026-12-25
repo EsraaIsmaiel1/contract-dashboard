@@ -9,6 +9,7 @@ import { useMarkNotificationsRead, useNotifications } from '@/lib/queries/notifi
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { GlobalSearch } from '@/components/layout/GlobalSearch';
 import { cn } from '@/components/ui/utils';
+import { MobileNav } from '@/components/layout/Sidebar';
 import { formatDistanceToNow } from 'date-fns';
 
 type TopNavProps = {
@@ -57,15 +58,16 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
   return (
     <header
       className={cn(
-        'fixed top-0 right-0 h-16 bg-white border-b border-gray-200 z-20 flex items-center justify-between px-6',
-        sidebarCollapsed ? 'left-20' : 'left-64',
+        'fixed top-0 right-0 h-16 bg-white border-b border-gray-200 z-20 flex items-center justify-between px-4 md:px-6 left-0',
+        sidebarCollapsed ? 'md:left-20' : 'md:left-64',
       )}
     >
+      <MobileNav />
       <div className="flex-1 max-w-xl">
         <GlobalSearch />
       </div>
 
-      <div className="flex items-center gap-4 ml-6">
+      <div className="flex items-center gap-2 md:gap-4 ml-2 md:ml-6">
         <div className="relative">
           <button
             type="button"
@@ -82,7 +84,7 @@ export function TopNav({ sidebarCollapsed }: TopNavProps) {
           {showNotifications && (
             <>
               <div className="fixed inset-0 z-10" onClick={closeNotifications} aria-hidden />
-              <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20">
+              <div className="fixed inset-x-4 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:w-80 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20">
                 <div className="px-4 py-2 border-b border-gray-200">
                   <h3 className="font-semibold text-gray-900">Notifications</h3>
                 </div>
